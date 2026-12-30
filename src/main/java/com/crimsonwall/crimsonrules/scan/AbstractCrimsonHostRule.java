@@ -17,12 +17,15 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Anonymous;
 import com.crimsonwall.crimsonrules.support.Diagnostics;
 import com.crimsonwall.crimsonrules.support.ProbeCache;
 import com.crimsonwall.crimsonrules.support.RequestBudget;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
+import com.crimsonwall.crimsonrules.support.Support;
 import java.io.IOException;
 import java.util.Map;
+import java.util.function.Predicate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.parosproxy.paros.core.scanner.AbstractHostPlugin;
@@ -101,7 +104,7 @@ public abstract class AbstractCrimsonHostRule extends AbstractHostPlugin {
         } catch (Exception e) {
             host = "";
         }
-        if (!RequestBudget.tryAcquire(host)) {
+        if (!RequestBudget.tryAcquire(getParent(), host)) {
             LOGGER.debug(
                     "Per-host request budget reached for {}; skipping {} {}",
                     host,
@@ -111,7 +114,15 @@ public abstract class AbstractCrimsonHostRule extends AbstractHostPlugin {
         }
         try {
             Diagnostics.requestSent();
-            sendAndReceive(msg, followRedirects);
+            if (stripAuth && Anonymous.isForcedUserMode()) {
+                // A probe that claims "no authentication" cannot be sent in this mode.
+                return null;
+            }
+            if (stripAuth && Anonymous.hasScanUser(getParent(), msg)) {
+                Anonymous.send(msg, null, followRedirects);
+            } else {
+                sendAndReceive(msg, followRedirects);
+            }
             if (cacheable) {
                 ProbeCache.put(key, msg);
             }
@@ -127,6 +138,44 @@ public abstract class AbstractCrimsonHostRule extends AbstractHostPlugin {
                     e.getMessage());
             return null;
         }
+    }
+
+    /**
+     * Guard against sites that answer every path alike. Asks for a random path next to the hit and
+     * puts the probed path in place of the random one, as a page that prints its URL does.
+     *
+     * @return true when that answer also matches, or when no control answer is available
+     */
+    protected boolean matchesRandomPath(HttpMessage hit, Predicate<HttpMessage> matches) {
+        String path = hit.getRequestHeader().getURI().getEscapedPath();
+        String query = hit.getRequestHeader().getURI().getEscapedQuery();
+        String random = Support.siblingPath(path);
+        boolean get = "GET".equalsIgnoreCase(hit.getRequestHeader().getMethod());
+        HttpMessage control =
+                doRequest(
+                        hit.getRequestHeader().getMethod(),
+                        random,
+                        query == null ? "" : query,
+                        get ? null : hit.getRequestBody().toString(),
+                        hit.getRequestHeader().getHeader("Content-Type"),
+                        null,
+                        true,
+                        true,
+                        false,
+                        false);
+        return control == null || matches.test(withPath(control, random, path));
+    }
+
+    static HttpMessage withPath(HttpMessage control, String random, String path) {
+        HttpMessage copy = new HttpMessage(control);
+        String body = copy.getResponseBody().toString();
+        String name = random.substring(random.indexOf("crimson-")).replace("/", "");
+        String trimmed = path == null ? "/" : path.replaceAll("/$", "");
+        copy.getResponseBody()
+                .setBody(
+                        body.replace(random, path == null ? "/" : path)
+                                .replace(name, trimmed.substring(trimmed.lastIndexOf('/') + 1)));
+        return copy;
     }
 
     protected HttpMessage get(String path) {

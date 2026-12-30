@@ -19,6 +19,7 @@ package com.crimsonwall.crimsonrules.support;
 
 import java.security.SecureRandom;
 import java.util.Locale;
+import org.parosproxy.paros.core.scanner.Plugin;
 import org.parosproxy.paros.network.HttpHeader;
 import org.parosproxy.paros.network.HttpMessage;
 
@@ -33,6 +34,41 @@ public final class Support {
             "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".toCharArray();
 
     private Support() {}
+
+    /**
+     * Attack strength as 0 (Low) to 3 (Insane). The enum ordinal starts with a "Default" value, so
+     * it is one higher than this.
+     */
+    public static int level(Plugin.AttackStrength strength) {
+        if (strength == Plugin.AttackStrength.LOW) {
+            return 0;
+        }
+        if (strength == Plugin.AttackStrength.HIGH) {
+            return 2;
+        }
+        return strength == Plugin.AttackStrength.INSANE ? 3 : 1;
+    }
+
+    /**
+     * A random path next to the given path. It keeps the file extension and a trailing slash, so
+     * the server handles it in the same way.
+     */
+    public static String siblingPath(String path) {
+        String value = path == null || path.isEmpty() ? "/" : path;
+        boolean slash = value.length() > 1 && value.endsWith("/");
+        if (slash) {
+            value = value.substring(0, value.length() - 1);
+        }
+        int cut = value.lastIndexOf('/');
+        String name = value.substring(cut + 1);
+        int dot = name.lastIndexOf('.');
+        String extension = dot > 0 ? name.substring(dot) : "";
+        return value.substring(0, cut + 1)
+                + "crimson-"
+                + randomString(10)
+                + extension
+                + (slash ? "/" : "");
+    }
 
     public static String randomString(int length) {
         StringBuilder out = new StringBuilder(length);

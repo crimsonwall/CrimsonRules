@@ -44,10 +44,10 @@ public class WebShellCanaryRule extends AbstractKeyedHostRule {
 
     @Override
     public void scan() {
-        if (!CrimsonRulesConfig.ALLOW_WEB_SHELL_CANARIES.get() || getAttackStrength().ordinal() < 1) {
+        if (!CrimsonRulesConfig.ALLOW_WEB_SHELL_CANARIES.get() || Support.level(getAttackStrength()) < 1) {
             return;
         }
-        int maxFiles = getAttackStrength().ordinal() >= 2 ? FILES.length : 2;
+        int maxFiles = Support.level(getAttackStrength()) >= 2 ? FILES.length : 2;
         for (int i = 0; i < maxFiles; i++) {
             if (isStop()) return;
             String path = FILES[i];
@@ -123,8 +123,21 @@ public class WebShellCanaryRule extends AbstractKeyedHostRule {
 
     private static boolean executes(HttpMessage msg, String token, String payload) {
         if (Support.status(msg) != 200) return false;
-        String body = Support.body(msg);
-        return body.contains(token) && !body.contains(payload);
+        return isExecuted(Support.body(msg), token, payload);
+    }
+
+    // A page that prints the request, plain or encoded, did not run the command.
+    static boolean isExecuted(String body, String token, String payload) {
+        String encoded =
+                java.net.URLEncoder.encode(payload, java.nio.charset.StandardCharsets.UTF_8);
+        String spaces = encoded.replace("+", "%20");
+        String escaped = payload.replace("\"", "&quot;");
+        return body.contains(token)
+                && !body.contains(payload)
+                && !body.contains(encoded)
+                && !body.contains(spaces)
+                && !body.contains(payload.replace(' ', '+'))
+                && !body.contains(escaped);
     }
 
     private void raise(String ref, String path, String param, String payload, HttpMessage msg) {

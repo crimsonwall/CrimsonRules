@@ -77,20 +77,25 @@ public class PrototypePollutionRule extends AbstractKeyedAppRule {
         if (controlResp == null || attackResp == null) {
             return;
         }
-        if (materiallyDifferent(controlResp, attackResp, attackBody)) {
-            raise("60515/json-proto", "__proto__ JSON property", attackBody, attackResp);
+        if (materiallyDifferent(controlResp, attackResp, attackBody)
+                && confirmed(controlResp, attackResp, attackBody)) {
+            // The request body can hold passwords. Show only the added property.
+            raise("60515/json-proto", "__proto__ JSON property", "__proto__ property added", attackResp);
         }
         JSONObject attack2 = new JSONObject(root.toString());
         attack2.put("constructor", new JSONObject().put("prototype", proto));
         String attack2Body = attack2.toString();
         HttpMessage attack2Resp = postBody(base, attack2Body);
-        if (attack2Resp != null && materiallyDifferent(controlResp, attack2Resp, attack2Body)) {
-            raise("60515/json-constructor-proto", "constructor.prototype JSON property", attack2Body, attack2Resp);
+        if (attack2Resp != null
+                && materiallyDifferent(controlResp, attack2Resp, attack2Body)
+                && confirmed(controlResp, attack2Resp, attack2Body)) {
+            raise("60515/json-constructor-proto", "constructor.prototype JSON property",
+                    "constructor.prototype property added", attack2Resp);
         }
     }
 
     private void scanQuery(HttpMessage base) {
-        if (getAttackStrength().ordinal() < 1) {
+        if (Support.level(getAttackStrength()) < 1) {
             return;
         }
         String query;
@@ -111,9 +116,26 @@ public class PrototypePollutionRule extends AbstractKeyedAppRule {
         String injected = query + "&__proto__%5BcrimsonPolluted%5D=" + token;
         HttpMessage attack =
                 doRequest("GET", null, injected, null, null, null, false, false, false, false);
-        if (attack != null && materiallyDifferent(baseline, attack, injected)) {
-            raise("60515/query-proto", "__proto__ query parameter", injected, attack);
+        if (attack != null
+                && materiallyDifferent(baseline, attack, injected)
+                && confirmed(baseline, attack, injected)) {
+            raise("60515/query-proto", "__proto__ query parameter",
+                    "__proto__[crimsonPolluted] query parameter added", attack);
         }
+    }
+
+    // One sample can differ by chance. The control must be stable and the attack must repeat.
+    private boolean confirmed(HttpMessage control, HttpMessage attack, String payload) {
+        HttpMessage control2 = control.cloneRequest();
+        HttpMessage attack2 = attack.cloneRequest();
+        try {
+            sendAndReceive(control2, false);
+            sendAndReceive(attack2, false);
+        } catch (java.io.IOException | RuntimeException e) {
+            return false;
+        }
+        return !materiallyDifferent(control, control2, payload)
+                && materiallyDifferent(control2, attack2, payload);
     }
 
     private HttpMessage postBody(HttpMessage base, String body) {

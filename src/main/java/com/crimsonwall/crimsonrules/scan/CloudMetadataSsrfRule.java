@@ -41,7 +41,7 @@ public class CloudMetadataSsrfRule extends AbstractKeyedParamRule {
     private static final Pattern AZURE =
             Pattern.compile("(?i)(azEnvironment|vmId|subscriptionId|\\\"compute\\\"|Required metadata header)");
     private static final Pattern GCP =
-            Pattern.compile("(?i)(Missing Metadata-Flavor|computeMetadata|project-id|instance/)");
+            Pattern.compile("(?i)(Missing Metadata-Flavor|project-id|instance/)");
 
     public CloudMetadataSsrfRule() {
         super(
@@ -60,7 +60,7 @@ public class CloudMetadataSsrfRule extends AbstractKeyedParamRule {
         boolean relevant =
                 URLISH_PARAMS.contains(param.toLowerCase(Locale.ROOT))
                         || (value != null && URL_VALUE.matcher(value).find())
-                        || getAttackStrength().ordinal() >= 2;
+                        || Support.level(getAttackStrength()) >= 2;
         if (!relevant) {
             return;
         }
@@ -70,11 +70,16 @@ public class CloudMetadataSsrfRule extends AbstractKeyedParamRule {
         HttpMessage control =
                 sendParam(param, "http://127.0.0.1:9/crimsonrules-control");
         int controlStatus = control == null ? 0 : Support.status(control);
-        HttpMessage aws = sendParam(param, "http://169.254.169.254/latest/meta-data/");
+        // Markers that the page already shows do not prove anything.
+        String known = Support.body(getBaseMsg());
+        if (control != null) {
+            known = known + "\n" + withoutPayload(control, "http://127.0.0.1:9/crimsonrules-control");
+        }
+        String awsUrl = "http://169.254.169.254/latest/meta-data/";
+        HttpMessage aws = sendParam(param, awsUrl);
         if (aws != null) {
             int st = Support.status(aws);
-            String body = Support.body(aws);
-            if (st == 200 && AWS_LIST.matcher(body).find()) {
+            if (st == 200 && newMarkers(AWS_LIST, withoutPayload(aws, awsUrl), known) >= 2) {
                 raise("60523/aws", "AWS IMDSv1 metadata listing", param, aws, Alert.RISK_HIGH, Alert.CONFIDENCE_HIGH);
                 return;
             }
@@ -83,31 +88,55 @@ public class CloudMetadataSsrfRule extends AbstractKeyedParamRule {
                 return;
             }
         }
-        if (isStop() || getAttackStrength().ordinal() < 1) {
+        if (isStop() || Support.level(getAttackStrength()) < 1) {
             return;
         }
-        HttpMessage azure =
-                sendParam(
-                        param,
-                        "http://169.254.169.254/metadata/instance?api-version=2021-02-01");
+        String azureUrl = "http://169.254.169.254/metadata/instance?api-version=2021-02-01";
+        HttpMessage azure = sendParam(param, azureUrl);
         if (azure != null) {
             int st = Support.status(azure);
-            String body = Support.body(azure);
-            if ((st == 200 && AZURE.matcher(body).find())
-                    || (st == 400 && body.contains("Required metadata header"))) {
+            String body = withoutPayload(azure, azureUrl);
+            if ((st == 200 && newMarkers(AZURE, body, known) > 0)
+                    || (st == 400 && body.contains("Required metadata header") && controlStatus != 400)) {
                 raise("60523/azure", "Azure IMDS reachable", param, azure, Alert.RISK_MEDIUM, Alert.CONFIDENCE_MEDIUM);
                 return;
             }
         }
-        HttpMessage gcp = sendParam(param, "http://metadata.google.internal/computeMetadata/v1/");
+        String gcpUrl = "http://metadata.google.internal/computeMetadata/v1/";
+        HttpMessage gcp = sendParam(param, gcpUrl);
         if (gcp != null) {
             int st = Support.status(gcp);
-            String body = Support.body(gcp);
-            if ((st == 403 && body.contains("Missing Metadata-Flavor"))
-                    || (st == 200 && GCP.matcher(body).find())) {
+            String body = withoutPayload(gcp, gcpUrl);
+            if ((st == 403 && body.contains("Missing Metadata-Flavor") && controlStatus != 403)
+                    || (st == 200 && newMarkers(GCP, body, known) > 0)) {
                 raise("60523/gcp", "GCP metadata server reachable", param, gcp, Alert.RISK_MEDIUM, Alert.CONFIDENCE_MEDIUM);
             }
         }
+    }
+
+    // Removes the echoed payload, so that a reflected parameter cannot match a marker.
+    static String withoutPayload(HttpMessage msg, String payload) {
+        String body = Support.body(msg);
+        String encoded = java.net.URLEncoder.encode(payload, java.nio.charset.StandardCharsets.UTF_8);
+        for (String form :
+                new String[] {payload, encoded, payload.replace("/", "\\/"), payload.replace("&", "&amp;")}) {
+            body = body.replace(form, "");
+        }
+        return body;
+    }
+
+    /** Counts the different markers of the body that the known text does not have. */
+    static int newMarkers(Pattern pattern, String body, String known) {
+        java.util.Set<String> found = new java.util.HashSet<>();
+        java.util.regex.Matcher m = pattern.matcher(body);
+        String lower = known.toLowerCase(Locale.ROOT);
+        while (m.find() && found.size() < 10) {
+            String marker = m.group().toLowerCase(Locale.ROOT);
+            if (!lower.contains(marker)) {
+                found.add(marker);
+            }
+        }
+        return found.size();
     }
 
     private void raise(String ref, String attack, String param, HttpMessage msg, int risk, int confidence) {

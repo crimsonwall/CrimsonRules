@@ -83,6 +83,7 @@
         <ascanrule>com.crimsonwall.crimsonrules.scan.KeycloakSecurityScanRule</ascanrule>
         <ascanrule>com.crimsonwall.crimsonrules.scan.IdentityServer4ScanRule</ascanrule>
         <ascanrule>com.crimsonwall.crimsonrules.scan.JwtNullSignatureScanRule</ascanrule>
+        <ascanrule>com.crimsonwall.crimsonrules.scan.JwtSignatureAcceptanceScanRule</ascanrule>
     </ascanrules>
     <pscanrules>
         <pscanrule>com.crimsonwall.crimsonrules.scan.WebShellUiPassiveRule</pscanrule>

@@ -129,7 +129,12 @@ public class JwtSignatureAcceptanceScanRule extends AbstractKeyedAppRule {
                 .setCweId(getCweId())
                 .setWascId(getWascId())
                 .setTags(getAlertTags())
-                .setAttack(label + " accepted with replacement: " + replacement)
+                .setAttack(
+                        label
+                                + " accepted with replacement: "
+                                + (replacement.equals(NULL_TOKEN)
+                                        ? replacement
+                                        : JwtSupport.redact(replacement)))
                 .setEvidence(
                         "Protected response accepted with "
                                 + label

@@ -133,7 +133,7 @@ public abstract class AbstractJsonHostRule extends AbstractCrimsonHostRule {
         if (def == null || def.probes().isEmpty()) {
             return;
         }
-        int strength = getAttackStrength().ordinal();
+        int strength = Support.level(getAttackStrength());
         for (Probe p : def.probes()) {
             if (isStop()) {
                 return;
@@ -165,6 +165,11 @@ public abstract class AbstractJsonHostRule extends AbstractCrimsonHostRule {
                             p.followRedirects(),
                             cacheable);
             if (msg == null || !RuleSupport.matchesProbe(p, msg)) {
+                continue;
+            }
+            // A body match means nothing when a random path gives the same match.
+            if (p.bodyRegex() != null
+                    && matchesRandomPath(msg, other -> RuleSupport.matchesProbe(p, other))) {
                 continue;
             }
             String body = Support.body(msg);

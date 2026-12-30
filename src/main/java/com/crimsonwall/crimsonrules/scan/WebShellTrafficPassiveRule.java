@@ -17,12 +17,11 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Seen;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 import net.htmlparser.jericho.Source;
 import org.parosproxy.paros.Constant;
@@ -37,11 +36,11 @@ public class WebShellTrafficPassiveRule extends PluginPassiveScanner {
 
     private static final Pattern GODZILLA =
             Pattern.compile("^[0-9A-Fa-f]{16}[A-Za-z0-9+/=]{20,}[0-9A-Fa-f]{16}$", Pattern.DOTALL);
+    private static final Pattern NOT_HEX = Pattern.compile("[G-Zg-z+/=]");
     private static final Pattern CHOPPER =
             Pattern.compile("(?is)(@ini_set\\s*\\(\\s*['\"]display_errors['\"].*?0|set_time_limit\\s*\\(\\s*0|eval\\s*\\(|assert\\s*\\(|base64_decode\\s*\\()");
     private static final Pattern CHOPPER2 =
             Pattern.compile("(?i)(\\$_POST|\\$_REQUEST|\\$_GET)\\s*\\[['\"]?[\\w-]{1,6}['\"]?\\]");
-    private final Map<String, Integer> behCounts = new ConcurrentHashMap<>();
 
     @Override
     public int getPluginId() {
@@ -81,7 +80,7 @@ public class WebShellTrafficPassiveRule extends PluginPassiveScanner {
         // Godzilla base64 response structure: 16 hex + base64 + 16 hex.
         String trimmed = respBody.trim();
         if ("POST".equalsIgnoreCase(msg.getRequestHeader().getMethod())
-                && GODZILLA.matcher(trimmed).matches() && reqBody.length() > 20) {
+                && isGodzilla(trimmed) && reqBody.length() > 20) {
             raise("60601/godzilla", RuleSupport.msg("crimsonrules.webshellname.godzilla"),
                     "Godzilla-like base64 response structure", Alert.RISK_HIGH, Alert.CONFIDENCE_MEDIUM, msg);
         }
@@ -93,14 +92,19 @@ public class WebShellTrafficPassiveRule extends PluginPassiveScanner {
                 && !trimmed.toLowerCase(Locale.ROOT).contains("<html")
                 && !"application/json".equals(Support.requestContentType(msg))) {
             String key = msg.getRequestHeader().getHostName() + lower;
-            int count = behCounts.merge(key, 1, Integer::sum);
+            int count = Seen.count("behinder|" + key);
             if (count == 3) {
                 raise("60601/behinder", RuleSupport.msg("crimsonrules.webshellname.behinder"),
                         "Possible encrypted shell traffic (Behinder/Godzilla-like)", Alert.RISK_MEDIUM,
                         Alert.CONFIDENCE_LOW, msg);
             }
-            if (behCounts.size() > 512) behCounts.clear();
         }
+    }
+
+    // A SHA-256 text is all hex. Real protocol data has other characters in the middle.
+    static boolean isGodzilla(String body) {
+        return GODZILLA.matcher(body).matches()
+                && NOT_HEX.matcher(body.substring(16, body.length() - 16)).find();
     }
 
     private static double entropy(String s) {

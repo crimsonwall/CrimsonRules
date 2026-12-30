@@ -53,7 +53,7 @@ public class JinjaSstiRule extends AbstractKeyedParamRule {
         int b = Support.randomInt(3, 9);
         probes.add(new String[] {"{{" + a + "//" + b + "}}", String.valueOf(a / b), "jinja-floor"});
         probes.add(new String[] {"{{range(3)|list}}", "[0, 1, 2]", "jinja-range"});
-        if (getAttackStrength().ordinal() >= 2) {
+        if (Support.level(getAttackStrength()) >= 2) {
             probes.add(new String[] {"\"}}{{" + a + "*" + b + "}}{{\"", String.valueOf(a * b), "jinja-breakout"});
         }
         for (String[] probe : probes) {

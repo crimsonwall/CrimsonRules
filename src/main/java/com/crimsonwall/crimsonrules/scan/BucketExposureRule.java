@@ -33,7 +33,6 @@ public class BucketExposureRule extends AbstractKeyedHostRule {
     private static final Pattern S3_ACL = Pattern.compile("(?i)groups/global/AllUsers");
     private static final Pattern S3_DANGLING = Pattern.compile("(?i)NoSuchBucket");
     private static final Pattern AZURE_LIST = Pattern.compile("(?i)<EnumerationResults");
-    private static final Pattern AZURE_DANGLING = Pattern.compile("(?i)(ResourceNotFound|ContainerNotFound)");
 
     public BucketExposureRule() {
         super(
@@ -82,14 +81,13 @@ public class BucketExposureRule extends AbstractKeyedHostRule {
             } catch (Exception e) {
                 return;
             }
-            String container = path == null ? "/" : "/" + path.split("/")[1];
+            // A private container also answers 404, so a 404 is not a takeover sign.
+            String container = firstSegment(path);
             HttpMessage msg = doRequest("GET", container, "restype=container&comp=list", null, null, null, true, false, false, false);
             if (msg != null) {
                 String body = Support.body(msg);
                 if (Support.status(msg) == 200 && AZURE_LIST.matcher(body).find()) {
                     raise("60524/azure-list", "Azure Blob container is anonymously listable", msg, Alert.RISK_MEDIUM);
-                } else if (Support.status(msg) == 404 && AZURE_DANGLING.matcher(body).find()) {
-                    raise("60524/azure-takeover", "Azure Blob container/account does not exist (takeover candidate)", msg, Alert.RISK_HIGH);
                 }
             }
         }
@@ -118,6 +116,11 @@ public class BucketExposureRule extends AbstractKeyedHostRule {
                 }
             }
         }
+    }
+
+    static String firstSegment(String path) {
+        String[] parts = path == null ? new String[0] : path.split("/");
+        return parts.length < 2 ? "/" : "/" + parts[1];
     }
 
     private HttpMessage fetchThirdParty(String url) {

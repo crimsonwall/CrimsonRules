@@ -17,13 +17,13 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Anonymous;
 import com.crimsonwall.crimsonrules.support.IdorSupport;
 import com.crimsonwall.crimsonrules.support.JwtSupport;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
+import com.crimsonwall.crimsonrules.support.Seen;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.util.List;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 import org.parosproxy.paros.control.Control;
 import org.parosproxy.paros.core.scanner.Alert;
@@ -37,8 +37,8 @@ import org.zaproxy.zap.users.User;
 /** 60568 - conservative object-reference boundary probe (numeric IDs, GET only). */
 public class IdorRule extends AbstractKeyedParamRule {
 
+    private static final int PLUGIN = 60568;
     private static final Pattern ID_PARAM = Pattern.compile("(?i)(id|uid|user|account|order|doc|file|profile|item|record|object)");
-    private final Set<String> crossUserChecked = ConcurrentHashMap.newKeySet();
 
     public IdorRule() {
         super(
@@ -54,7 +54,7 @@ public class IdorRule extends AbstractKeyedParamRule {
 
     @Override
     public void scan(HttpMessage msg, String param, String value) {
-        if (getAttackStrength().ordinal() < 2) return;
+        if (Support.level(getAttackStrength()) < 2) return;
         if (!"GET".equalsIgnoreCase(getBaseMsg().getRequestHeader().getMethod())) return;
         if (value == null || !ID_PARAM.matcher(param).find()) return;
         String baseBody = Support.compact(Support.body(getBaseMsg()));
@@ -112,7 +112,7 @@ public class IdorRule extends AbstractKeyedParamRule {
         } catch (Exception e) {
             return false;
         }
-        if (!crossUserChecked.add(key)) {
+        if (!Seen.first(PLUGIN + "|" + System.identityHashCode(getParent()) + "|" + key)) {
             return false;
         }
         Context context = getParent().getContext();
@@ -132,6 +132,23 @@ public class IdorRule extends AbstractKeyedParamRule {
         if (users == null || users.size() < 2) {
             return false;
         }
+        // A page that needs no login is the same for all users. That is not a finding.
+        if (Anonymous.isForcedUserMode()) {
+            return false;
+        }
+        HttpMessage anonymous = getNewMsg();
+        anonymous.getRequestHeader().setHeader(HttpHeader.AUTHORIZATION, null);
+        anonymous.getRequestHeader().setHeader(HttpHeader.COOKIE, null);
+        anonymous.getRequestHeader().setHeader("Proxy-Authorization", null);
+        try {
+            Anonymous.send(anonymous, null, false);
+        } catch (Exception e) {
+            return false;
+        }
+        if (Support.status(anonymous) == 200
+                && sameContent(baseBody, Support.compact(Support.body(anonymous)))) {
+            return false;
+        }
         for (User user : users) {
             if (user == null || user.getAuthenticatedSession() == null) {
                 continue;
@@ -149,7 +166,8 @@ public class IdorRule extends AbstractKeyedParamRule {
                 continue;
             }
             try {
-                sendAndReceive(candidate, false);
+                // The normal send path would put the session of the scan user back.
+                Anonymous.send(candidate, user, false);
             } catch (Exception e) {
                 continue;
             }
@@ -158,7 +176,7 @@ public class IdorRule extends AbstractKeyedParamRule {
             }
             String body = Support.compact(Support.body(candidate));
             if (JwtSupport.looksLikeAuthError(body)
-                    || !JwtSupport.similarBody(baseBody, body)) {
+                    || !sameContent(baseBody, body)) {
                 continue;
             }
             newAlert()
@@ -184,6 +202,17 @@ public class IdorRule extends AbstractKeyedParamRule {
             return true;
         }
         return false;
+    }
+
+    // Compares the words of two pages. The length alone says nothing about the content.
+    static boolean sameContent(String first, String second) {
+        java.util.Set<String> a = new java.util.HashSet<>(java.util.Arrays.asList(first.split("\\W+")));
+        java.util.Set<String> b = new java.util.HashSet<>(java.util.Arrays.asList(second.split("\\W+")));
+        java.util.Set<String> common = new java.util.HashSet<>(a);
+        common.retainAll(b);
+        java.util.Set<String> all = new java.util.HashSet<>(a);
+        all.addAll(b);
+        return !all.isEmpty() && common.size() / (double) all.size() >= 0.9;
     }
 
     private static boolean sameAuthRequest(HttpMessage base, HttpMessage other) {

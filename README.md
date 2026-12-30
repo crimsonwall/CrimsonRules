@@ -173,7 +173,7 @@ Useful commands:
 | `sharedProbeCache` | `true` | Share short-lived stripped-auth GET responses between rules within a session |
 | `maxRequestsPerHost` | `400` | Per-host active probe budget for a session (`0` = unlimited); excess probes are skipped and counted in diagnostics |
 
-Third-party bucket fetches additionally require the bucket host to be in the ZAP scope when a session/scope exists. No write, upload-to-valid-backup, or command-execution payload is ever sent.
+Third-party bucket fetches additionally require the bucket host to be in the ZAP scope when a session/scope exists. No write or upload-to-valid-backup payload is sent. The Langflow (60539) and PHP-CGI (60549) rules run a harmless command on the target to prove code execution.
 
 ### Attack strength behaviour
 

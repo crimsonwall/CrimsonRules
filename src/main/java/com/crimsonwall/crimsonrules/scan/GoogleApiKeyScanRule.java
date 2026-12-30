@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Seen;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -41,8 +42,6 @@ public class GoogleApiKeyScanRule extends AbstractAppPlugin {
     private static final int PLUGIN_ID = 60510;
     private static final Pattern API_KEY_PATTERN =
             Pattern.compile("AIza[0-9A-Za-z_-]{35}");
-
-    private final Set<String> reported = ConcurrentHashMap.newKeySet();
 
     @Override
     public int getId() {
@@ -121,7 +120,7 @@ public class GoogleApiKeyScanRule extends AbstractAppPlugin {
         }
         String host = base.getRequestHeader().getHostName();
         for (String key : keys) {
-            if (!reported.add(host + "|" + key)) {
+            if (!Seen.first("GoogleApiKeyScanRule|" + System.identityHashCode(getParent()) + "|" + host + "|" + key)) {
                 continue;
             }
             String redacted = redact(key);

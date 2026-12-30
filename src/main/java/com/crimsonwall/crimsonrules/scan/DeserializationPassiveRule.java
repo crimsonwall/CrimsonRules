@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Seen;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.util.List;
@@ -34,14 +35,12 @@ public class DeserializationPassiveRule extends PluginPassiveScanner {
 
     private static final String[][] FORMATS = {
         {"60603/php-serialized", "(?:^|[;\"'&])(?:O:\\d+:\"[A-Za-z0-9_\\\\]+\":\\d+:\\{|a:\\d+:\\{)"},
-        {"60603/python-pickle", "(?:gASV|gAJ|gAWV)[A-Za-z0-9+/=]{8,}|\\x80\\x04\\x95"},
+        {"60603/python-pickle", "(?<![A-Za-z0-9+/])(?:gASV|gAJ|gAWV)[A-Za-z0-9+/=]{8,}|\\x80\\x04\\x95"},
         {"60603/dotnet-serialized", "AAEAAAD/////"},
         {"60603/node-serialize", "_\\$\\$ND_FUNC\\$\\$_"},
         {"60603/python-pickle", "!!python/object"}
     };
     private static final List<Pattern> COMPILED = new java.util.ArrayList<>();
-    private final java.util.Set<String> REPORTED = java.util.concurrent.ConcurrentHashMap.newKeySet();
-
     static {
         for (String[] f : FORMATS) COMPILED.add(Pattern.compile(f[1], Pattern.DOTALL));
     }
@@ -85,7 +84,7 @@ public class DeserializationPassiveRule extends PluginPassiveScanner {
         } catch (Exception e) {
             key = evidence;
         }
-        if (!REPORTED.add(key)) return;
+        if (!Seen.first("DeserializationPassiveRule|" + 0 + "|" + key)) return;
         newAlert()
                 .setAlertRef(matched.get(0))
                 .setName(RuleSupport.msg("crimsonrules.deserialization.alert.name"))

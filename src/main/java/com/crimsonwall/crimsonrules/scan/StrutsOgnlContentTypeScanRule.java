@@ -108,7 +108,7 @@ public class StrutsOgnlContentTypeScanRule extends AbstractAppPlugin {
         }
         ProductProbe probe = StrutsSupport.contentTypesProbe();
         String[] payloads = StrutsSupport.contentTypePayloads(probe);
-        int maxPayloads = getAttackStrength().ordinal() == 0 ? 1 : payloads.length;
+        int maxPayloads = Support.level(getAttackStrength()) == 0 ? 1 : payloads.length;
         for (int i = 0; i < maxPayloads; i++) {
             if (isStop()) {
                 return;

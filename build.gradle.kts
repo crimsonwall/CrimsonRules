@@ -17,6 +17,10 @@ zapAddOn {
         zapVersion.set("2.17.0")
         author.set("Renico Koen / CrimsonWall")
         url.set("https://github.com/crimsonwall/crimsonrules")
+        helpSet {
+            baseName.set("com.crimsonwall.crimsonrules.resources.help%LC%.helpset")
+            localeToken.set("%LC%")
+        }
         extensions {
             register("com.crimsonwall.crimsonrules.ExtensionCrimsonRules")
         }

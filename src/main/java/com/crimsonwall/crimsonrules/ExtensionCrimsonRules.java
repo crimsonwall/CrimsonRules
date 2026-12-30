@@ -23,6 +23,7 @@ import com.crimsonwall.crimsonrules.support.Diagnostics;
 import com.crimsonwall.crimsonrules.support.ProbeCache;
 import com.crimsonwall.crimsonrules.support.RequestBudget;
 import com.crimsonwall.crimsonrules.support.RuleCatalog;
+import com.crimsonwall.crimsonrules.support.Seen;
 import com.crimsonwall.crimsonrules.ui.OptionsCrimsonRulesPanel;
 import java.net.URI;
 import java.net.URL;
@@ -69,6 +70,7 @@ public final class ExtensionCrimsonRules extends ExtensionAdaptor {
                     public void sessionChanged(Session session) {
                         ProbeCache.clear();
                         RequestBudget.clear();
+                        Seen.clear();
                         Diagnostics.reset();
                     }
 
@@ -76,6 +78,7 @@ public final class ExtensionCrimsonRules extends ExtensionAdaptor {
                     public void sessionAboutToChange(Session session) {
                         ProbeCache.clear();
                         RequestBudget.clear();
+                        Seen.clear();
                         Diagnostics.reset();
                     }
 
@@ -103,6 +106,7 @@ public final class ExtensionCrimsonRules extends ExtensionAdaptor {
     public void unload() {
         ProbeCache.clear();
         RequestBudget.clear();
+                        Seen.clear();
         param = null;
         super.unload();
     }

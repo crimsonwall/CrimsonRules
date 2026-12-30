@@ -20,39 +20,63 @@ package com.crimsonwall.crimsonrules.support;
 import com.crimsonwall.crimsonrules.config.CrimsonRulesConfig;
 import java.util.Locale;
 import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /** Per-host request budget so a single scan cannot emit an unbounded number of probes. */
 public final class RequestBudget {
 
-    private static final Map<String, AtomicInteger> COUNTS = new ConcurrentHashMap<>();
+    /** Counters of one scan. The key is the scan process, so a new scan starts from zero. */
+    private static final Map<Object, Map<String, AtomicInteger>> SCANS = new WeakHashMap<>();
+
+    /** Used for callers that do not belong to a scan. */
+    private static final Object NO_SCAN = new Object();
+
+    private static final Logger LOGGER = LogManager.getLogger(RequestBudget.class);
 
     private RequestBudget() {}
 
     public static boolean tryAcquire(String host) {
+        return tryAcquire(NO_SCAN, host);
+    }
+
+    public static boolean tryAcquire(Object scan, String host) {
         int max = CrimsonRulesConfig.MAX_REQUESTS_PER_HOST.get();
         if (max <= 0) {
             return true;
         }
-        String key = host == null ? "" : host.toLowerCase(Locale.ROOT);
-        AtomicInteger counter = COUNTS.computeIfAbsent(key, k -> new AtomicInteger());
+        AtomicInteger counter = counter(scan, host);
         int current = counter.incrementAndGet();
         if (current > max) {
-            counter.decrementAndGet();
+            // Keep one extra count, so that the warning is logged one time only.
+            if (current == max + 1) {
+                LOGGER.warn(
+                        "CrimsonRules request budget of {} reached for {}. Probes are skipped.",
+                        max,
+                        host);
+            } else {
+                counter.decrementAndGet();
+            }
             Diagnostics.budgetSkipped();
             return false;
         }
         return true;
     }
 
-    public static int used(String host) {
-        AtomicInteger counter =
-                COUNTS.get(host == null ? "" : host.toLowerCase(Locale.ROOT));
-        return counter == null ? 0 : counter.get();
+    private static synchronized AtomicInteger counter(Object scan, String host) {
+        String key = host == null ? "" : host.toLowerCase(Locale.ROOT);
+        return SCANS.computeIfAbsent(scan == null ? NO_SCAN : scan, k -> new ConcurrentHashMap<>())
+                .computeIfAbsent(key, k -> new AtomicInteger());
     }
 
-    public static void clear() {
-        COUNTS.clear();
+    public static int used(String host) {
+        return Math.min(counter(NO_SCAN, host).get(), CrimsonRulesConfig.MAX_REQUESTS_PER_HOST.get());
+    }
+
+    public static synchronized void clear() {
+        SCANS.clear();
     }
 }

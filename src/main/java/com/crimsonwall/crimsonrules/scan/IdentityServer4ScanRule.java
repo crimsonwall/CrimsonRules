@@ -44,7 +44,7 @@ public class IdentityServer4ScanRule extends AbstractKeyedHostRule {
                 60573,
                 "identityserver4",
                 Alert.RISK_MEDIUM,
-                Alert.CONFIDENCE_MEDIUM,
+                Alert.CONFIDENCE_LOW,
                 1104,
                 13,
                 Category.INFO_GATHER,
@@ -113,7 +113,7 @@ public class IdentityServer4ScanRule extends AbstractKeyedHostRule {
                         .setAlertRef("60573/identityserver-modern")
                         .setName(RuleSupport.msg(messageKey() + "modern.name"))
                         .setRisk(Alert.RISK_INFO)
-                        .setConfidence(Alert.CONFIDENCE_MEDIUM)
+                        .setConfidence(Alert.CONFIDENCE_LOW)
                         .setDescription(getDescription())
                         .setSolution(getSolution())
                         .setReference(getReference())
@@ -130,7 +130,7 @@ public class IdentityServer4ScanRule extends AbstractKeyedHostRule {
                         .setAlertRef("60573/legacy-identityserver")
                         .setName(RuleSupport.msg(messageKey() + "legacy.name"))
                         .setRisk(Alert.RISK_MEDIUM)
-                        .setConfidence(Alert.CONFIDENCE_MEDIUM)
+                        .setConfidence(Alert.CONFIDENCE_LOW)
                         .setDescription(getDescription())
                         .setSolution(getSolution())
                         .setReference(getReference())
@@ -139,7 +139,7 @@ public class IdentityServer4ScanRule extends AbstractKeyedHostRule {
                         .setTags(getAlertTags())
                         .setAttack("OIDC discovery at " + path)
                         .setEvidence(
-                                "IdentityServer /connect endpoints in discovery metadata; modern Duende fields absent; PKCE S256 advertised="
+                                "IdentityServer /connect endpoints in discovery metadata; modern Duende fields absent (OpenIddict also uses /connect);  PKCE S256 advertised="
                                         + pkce)
                         .setOtherInfo(RuleSupport.msg(messageKey() + "legacy.otherinfo"))
                         .setMessage(msg)

@@ -33,7 +33,7 @@ import org.parosproxy.paros.network.HttpMessage;
 public class WordPressVersionRule extends AbstractKeyedHostRule {
 
     private static final Pattern META =
-            Pattern.compile("(?i)<meta[^>]+name=[\"']generator[\"'][^>]+content=[\"']WordPress\\s+([0-9][0-9A-Za-z._-]*)");
+            Pattern.compile("(?i)<meta\\b[^<>]{0,300}?name=[\"']generator[\"'][^<>]{0,300}?content=[\"']WordPress\\s+([0-9][0-9A-Za-z._-]*)");
     private static final Pattern VERSION_PHP =
             Pattern.compile("\\$wp_version\\s*=\\s*['\"]([^'\"]+)['\"]");
     private static final Pattern FEED =

@@ -108,7 +108,7 @@ public class InputTransformationScanRule extends AbstractAppParamPlugin {
     @Override
     public void scan(HttpMessage msg, String param, String value) {
         String baselineBody = Support.body(getBaseMsg());
-        List<Check> checks = TransformationSupport.checksForStrength(getAttackStrength().ordinal());
+        List<Check> checks = TransformationSupport.checksForStrength(Support.level(getAttackStrength()));
         for (Check check : checks) {
             if (isStop()) {
                 return;

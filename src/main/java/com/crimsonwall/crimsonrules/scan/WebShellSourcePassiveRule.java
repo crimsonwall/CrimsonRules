@@ -37,7 +37,7 @@ public class WebShellSourcePassiveRule extends PluginPassiveScanner {
     private static final String[][] PATTERNS = {
         {"60602/php-oneliner", "(?i)@?(?:eval|assert)\\s*\\(\\s*\\$_(?:POST|GET|REQUEST|COOKIE)"},
         {"60602/php-eval", "(?i)(?:exec|system|passthru|shell_exec|popen|proc_open|eval|assert|base64_decode)\\s*\\(\\s*\\$_(?:GET|POST|REQUEST|COOKIE)"},
-        {"60602/php-eval", "(?is)preg_replace\\s*\\(\\s*['\"]/.*/e['\"]|create_function\\s*\\(|call_user_func\\s*\\(\\s*\\$_"},
+        {"60602/php-eval", "(?is)preg_replace\\s*\\(\\s*['\"]/[^'\"\\r\\n]{0,200}/e['\"]|create_function\\s*\\(|call_user_func\\s*\\(\\s*\\$_"},
         {"60602/php-eval", "(?is)(?:php_uname\\s*\\(\\s*\\).{0,200}(?:exec|system)|ini_restore\\s*\\(\\s*['\"]disable_functions)"},
         {"60602/jsp-exec", "(?is)Runtime\\.getRuntime\\(\\)\\.exec\\s*\\(.{0,200}(?:request\\.getParameter|request\\.getHeader)"},
         {"60602/jsp-exec", "(?is)(?:defineClass|ClassLoader).{0,200}(?:request\\.getParameter|request\\.getInputStream)|javax\\.crypto\\.Cipher.{0,200}request\\.getParameter"},

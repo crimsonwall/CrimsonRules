@@ -133,7 +133,7 @@ public class NoSqlInjectionScanRule extends AbstractAppPlugin {
         if (base == null) {
             return;
         }
-        int strength = getAttackStrength().ordinal();
+        int strength = Support.level(getAttackStrength());
         if (scanJson(base, strength)) {
             return;
         }
@@ -222,7 +222,8 @@ public class NoSqlInjectionScanRule extends AbstractAppPlugin {
                         control.body,
                         attack.status,
                         attack.body,
-                        mutation.payload())) {
+                        mutation.payload())
+                        && confirmed(control, attack, mutation.payload())) {
                     raise(
                             PLUGIN_ID + "/operator",
                             PREFIX + "operator.name",
@@ -369,7 +370,8 @@ public class NoSqlInjectionScanRule extends AbstractAppPlugin {
                         control.body,
                         attack.status,
                         attack.body,
-                        "$" + operator.mongoName())) {
+                        "$" + operator.mongoName())
+                        && confirmed(control, attack, "$" + operator.mongoName())) {
                     raise(
                             PLUGIN_ID + "/operator",
                             PREFIX + "operator.name",
@@ -386,6 +388,18 @@ public class NoSqlInjectionScanRule extends AbstractAppPlugin {
             }
         }
         return false;
+    }
+
+    // One sample can differ by chance. The control must be stable and the attack must repeat.
+    private boolean confirmed(Exchange control, Exchange attack, String payload) {
+        Exchange control2 = send(control.message.cloneRequest());
+        Exchange attack2 = send(attack.message.cloneRequest());
+        return control2 != null
+                && attack2 != null
+                && !NoSqlSupport.isDifferential(
+                        control.status, control.body, control2.status, control2.body, payload)
+                && NoSqlSupport.isDifferential(
+                        control2.status, control2.body, attack2.status, attack2.body, payload);
     }
 
     private Exchange sendJson(HttpMessage base, String json) {

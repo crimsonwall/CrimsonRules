@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Seen;
 import com.crimsonwall.crimsonrules.support.JwtSupport;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
@@ -33,8 +34,6 @@ import org.zaproxy.zap.extension.pscan.PluginPassiveScanner;
 public class JwtNullPassiveRule extends PluginPassiveScanner {
 
     public static final int PLUGIN_ID = 60605;
-    private final Set<String> reported = ConcurrentHashMap.newKeySet();
-
     @Override
     public int getPluginId() {
         return PLUGIN_ID;
@@ -66,7 +65,7 @@ public class JwtNullPassiveRule extends PluginPassiveScanner {
             boolean emptySig = JwtSupport.isEmptySignature(token);
             if (!none && !emptySig) continue;
             String key = msg.getRequestHeader().getURI() + "|" + token.hashCode() + "|" + (none ? "none" : "empty");
-            if (!reported.add(key)) continue;
+            if (!Seen.first("JwtNullPassiveRule|" + 0 + "|" + key)) continue;
             newAlert()
                     .setAlertRef(none ? "60605/alg-none" : "60605/empty-signature")
                     .setName(RuleSupport.msg("crimsonrules.jwtpassive.alert.name"))

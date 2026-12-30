@@ -93,7 +93,8 @@ public class OrmLeakRule extends AbstractKeyedAppRule {
                 if (attack == null) {
                     continue;
                 }
-                if (materiallyDifferent(control, attack, probeQuery)) {
+                if (materiallyDifferent(control, attack, probeQuery)
+                        && confirmed(control, attack, probeQuery)) {
                     newAlert()
                             .setAlertRef("60516/lookup-differential")
                             .setName(RuleSupport.msg(messageKey() + "alert.name"))
@@ -115,6 +116,20 @@ public class OrmLeakRule extends AbstractKeyedAppRule {
                 }
             }
         }
+    }
+
+    // One sample can differ by chance. The control must be stable and the attack must repeat.
+    private boolean confirmed(HttpMessage control, HttpMessage attack, String payload) {
+        HttpMessage control2 = control.cloneRequest();
+        HttpMessage attack2 = attack.cloneRequest();
+        try {
+            sendAndReceive(control2, false);
+            sendAndReceive(attack2, false);
+        } catch (java.io.IOException | RuntimeException e) {
+            return false;
+        }
+        return !materiallyDifferent(control, control2, payload)
+                && materiallyDifferent(control2, attack2, payload);
     }
 
     private static String withParamKey(String query, int index, String newKey) {

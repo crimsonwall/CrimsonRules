@@ -192,21 +192,19 @@ public final class RuleSupport {
         if (!statusMatches(msg, probe.statuses())) {
             return false;
         }
-        String body = Support.body(msg);
+        // Check the cheap header filters first. Body patterns can be expensive.
         String headers = Support.headersAndStatus(msg);
-        if (probe.bodyRegex() != null && !probe.bodyRegex().matcher(body).find()) {
-            return false;
-        }
-        if (probe.bodyNotRegex() != null && probe.bodyNotRegex().matcher(body).find()) {
-            return false;
-        }
         if (probe.headerRegex() != null && !probe.headerRegex().matcher(headers).find()) {
             return false;
         }
         if (probe.headerNotRegex() != null && probe.headerNotRegex().matcher(headers).find()) {
             return false;
         }
-        return true;
+        String body = Support.body(msg);
+        if (probe.bodyRegex() != null && !probe.bodyRegex().matcher(body).find()) {
+            return false;
+        }
+        return probe.bodyNotRegex() == null || !probe.bodyNotRegex().matcher(body).find();
     }
 
     public static String matched(Pattern pattern, String text) {
@@ -214,7 +212,8 @@ public final class RuleSupport {
             return null;
         }
         Matcher m = pattern.matcher(text);
-        return m.find() ? m.group() : null;
+        // A lookahead pattern matches an empty text. That is not evidence.
+        return m.find() && !m.group().isEmpty() ? m.group() : null;
     }
 
     public static String evidenceFor(HttpMessage msg, String probeEvidenceRegex, String fallback) {

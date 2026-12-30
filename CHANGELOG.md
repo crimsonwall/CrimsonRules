@@ -5,6 +5,22 @@ All notable changes to CrimsonRules will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Fixed
+- Two regular expressions could take minutes. Data probe and JWT patterns now run in linear time.
+- Sites that answer or print every path no longer raise data probe alerts.
+- Probes without authentication and IDOR user replays are no longer sent as the scan user.
+- Cloud metadata, host path confusion, GraphQL, Keycloak CORS, bucket takeover and product
+  fingerprint rules need a real signal. Fingerprints are informational.
+- JWT signature tampering changes a significant character. Alerts redact tokens and request bodies.
+- The request budget starts again for each scan and logs a warning.
+- Behinder detection can fire. Duplicate suppression is shared and bounded.
+- Attack strength levels now match the documentation.
+- Differential rules repeat the control and the attack before an alert.
+- Editor file, web shell canary, deserialization and Godzilla checks have fewer false positives.
+- The Azure rule no longer fails on a host root URL. Help pages load.
+
 ## [Unreleased]
 
 ## [0.1.0] - 2026-12-30

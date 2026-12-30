@@ -28,7 +28,7 @@
         "status": [
           200
         ],
-        "bodyRegex": "(?i)(vite|@fs|Content-Type)",
+        "bodyRegex": "(?i)(\\[vite\\]|/@fs/|vite-fs|Vite\\b)",
         "otherInfo": "The Vite /@fs/ route responded. Verify whether arbitrary files can be read and whether the server is reachable outside localhost."
       }
     ]
@@ -119,7 +119,7 @@
           200
         ],
         "headerRegex": "(?i)(application/xml|text/xml)",
-        "bodyRegex": "(?s)(?=.*buildNumber)(?=.*internalId)(?=.*server)",
+        "bodyRegex": "(?s)\\A(?=.*buildNumber)(?=.*internalId)(?=.*server)",
         "bodyNotRegex": "(?i)(Authentication required|login\\.html)",
         "otherInfo": "The /hax;.jsp path returned TeamCity server XML without authentication, consistent with CVE-2024-27198."
       }
@@ -197,7 +197,7 @@
           "X-F5-Auth-Token": "a",
           "Authorization": "Basic YWRtaW46"
         },
-        "bodyRegex": "(?s)(?=.*(?:selfLink|kind))(?=.*(?:version|Version))",
+        "bodyRegex": "(?s)\\A(?=.*(?:selfLink|kind))(?=.*(?:version|Version))",
         "otherInfo": "The iControl REST version endpoint returned data with the CVE-2022-1388 bypass headers. No command was executed."
       }
     ]
@@ -221,7 +221,7 @@
         "status": [
           200
         ],
-        "bodyRegex": "(?s)(?=.*INTERNAL_PASSWORD_ENABLED)(?=.*CONF_VIRTUAL_KEYBOARD)",
+        "bodyRegex": "(?s)\\A(?=.*INTERNAL_PASSWORD_ENABLED)(?=.*CONF_VIRTUAL_KEYBOARD)",
         "evidenceRegex": "INTERNAL_PASSWORD_ENABLED|CONF_VIRTUAL_KEYBOARD",
         "otherInfo": "Read-only traversal returned the device portal_inc.lua source."
       }
@@ -273,7 +273,7 @@
           200
         ],
         "headerRegex": "(?i)(application/json|application/vnd\\.api\\+json)",
-        "bodyRegex": "(?s)(?=.*\"links\")(?=.*\"attributes\")",
+        "bodyRegex": "(?s)\\A(?=.*\"links\")(?=.*\"attributes\")",
         "otherInfo": "The public Joomla webservice endpoint returned a JSON:API config object. Values are not included in this alert."
       },
       {
@@ -285,7 +285,7 @@
           200
         ],
         "headerRegex": "(?i)(application/json|application/vnd\\.api\\+json)",
-        "bodyRegex": "(?s)(?=.*\"links\")(?=.*\"attributes\")",
+        "bodyRegex": "(?s)\\A(?=.*\"links\")(?=.*\"attributes\")",
         "otherInfo": "The public Joomla webservice endpoint returned a JSON:API config object."
       }
     ]
@@ -310,7 +310,7 @@
           200
         ],
         "headerRegex": "(?i)application/json",
-        "bodyRegex": "(?s)(?=.*build)(?=.*system-information)(?=.*software-inventory)",
+        "bodyRegex": "(?s)\\A(?=.*build)(?=.*system-information)(?=.*software-inventory)",
         "otherInfo": "The path-traversal auth bypass returned system-information JSON."
       }
     ]
@@ -333,7 +333,7 @@
         "status": [
           200
         ],
-        "bodyRegex": "(?s)(?=.*SetupWizardPage)(?=.*ContentPanel SetupWizard)",
+        "bodyRegex": "(?s)\\A(?=.*SetupWizardPage)(?=.*ContentPanel SetupWizard)",
         "otherInfo": "The ScreenConnect setup wizard page is reachable unauthenticated. No setup action was submitted."
       }
     ]
@@ -359,7 +359,7 @@
         "status": [
           200
         ],
-        "bodyRegex": "(?s)(?=.*root:)(?=.*nobody:)",
+        "bodyRegex": "(?s)\\A(?=.*root:)(?=.*nobody:)",
         "evidenceRegex": "root:[^\\r\\n]{0,60}",
         "otherInfo": "Read-only traversal via /clients/MyCRL returned /etc/passwd markers."
       }
@@ -387,7 +387,7 @@
           200
         ],
         "headerRegex": "(?i)PHPSESSID=",
-        "bodyRegex": "(?s)(?=.*Zero Touch Provisioning)(?=.*mainui\\.javascript)",
+        "bodyRegex": "(?s)\\A(?=.*Zero Touch Provisioning)(?=.*mainui\\.javascript)",
         "otherInfo": "The PAN-OS management auth bypass returned the ZTP page with a session cookie."
       }
     ]
@@ -416,7 +416,7 @@
           "X-Forwarded-Vdom": "root"
         },
         "headerRegex": "(?i)application/json",
-        "bodyRegex": "(?s)(?=.*http_method)(?=.*ENC)",
+        "bodyRegex": "(?s)\\A(?=.*http_method)(?=.*ENC)",
         "otherInfo": "The spoofed loopback Forwarded headers returned admin config JSON. Values are not included. GET only; no PUT was sent."
       }
     ]
@@ -445,7 +445,7 @@
         "status": [
           200
         ],
-        "bodyRegex": "(?s)(?=.*The zip file did not contain an entry)(?=.*exportDescriptor\\.properties)",
+        "bodyRegex": "(?s)\\A(?=.*The zip file did not contain an entry)(?=.*exportDescriptor\\.properties)",
         "otherInfo": "The invalid empty ZIP reached the setup-restore parser. No valid backup was uploaded and no restore occurred.",
         "optIn": "allowUploadProbes"
       }
@@ -514,7 +514,7 @@
           200
         ],
         "headerRegex": "(?i)application/json",
-        "bodyRegex": "(?is)(?=.*\"beans\")(?=.*\"contexts\")",
+        "bodyRegex": "(?is)\\A(?=.*\"beans\")(?=.*\"contexts\")",
         "otherInfo": "Actuator configuration properties are readable unauthenticated."
       },
       {
@@ -525,7 +525,7 @@
           200
         ],
         "headerRegex": "(?i)content-type:\\s*text/plain",
-        "bodyRegex": "(?i).+",
+        "bodyRegex": "(?m)^.{0,80}(\\b(INFO|WARN|ERROR|DEBUG|TRACE)\\b|\\d{4}-\\d{2}-\\d{2}[ T]\\d{2}:)",
         "otherInfo": "Actuator log file is readable unauthenticated. Content is not included."
       },
       {
@@ -594,7 +594,7 @@
           200
         ],
         "headerRegex": "(?i)application/json",
-        "bodyRegex": "(?s)(?=.*cluster_name)(?=.*\"version\")",
+        "bodyRegex": "(?s)\\A(?=.*cluster_name)(?=.*\"version\")",
         "otherInfo": "Elasticsearch/OpenSearch version information is exposed without authentication."
       },
       {
@@ -605,7 +605,7 @@
           200
         ],
         "headerRegex": "(?i)application/json",
-        "bodyRegex": "(?s)(?=.*cluster_name)(?=.*\"status\")",
+        "bodyRegex": "(?s)\\A(?=.*cluster_name)(?=.*\"status\")",
         "otherInfo": "The cluster health API is readable without authentication. No index or document data was fetched."
       }
     ]
@@ -640,7 +640,7 @@
           200
         ],
         "headerRegex": "(?i)application/json",
-        "bodyRegex": "(?s)(?=.*ApiVersion)(?=.*MinAPIVersion)",
+        "bodyRegex": "(?s)\\A(?=.*ApiVersion)(?=.*MinAPIVersion)",
         "otherInfo": "Docker Engine API version endpoint is readable. No container/image operations were attempted."
       }
     ]
@@ -664,7 +664,7 @@
           200
         ],
         "headerRegex": "(?i)application/json",
-        "bodyRegex": "(?s)(?=.*\"kind\"\\s*:\\s*\"NamespaceList\")(?=.*\"items\")",
+        "bodyRegex": "(?s)\\A(?=.*\"kind\"\\s*:\\s*\"NamespaceList\")(?=.*\"items\")",
         "otherInfo": "The Kubernetes API returned a NamespaceList without authentication. Only the count/structure was inspected.",
         "minStrength": 1
       }
@@ -692,7 +692,7 @@
           200
         ],
         "headerRegex": "(?i)application/json",
-        "bodyRegex": "(?s)(?=.*__schema)(?=.*queryType)",
+        "bodyRegex": "(?s)\\A(?=.*__schema)(?=.*queryType)",
         "otherInfo": "GraphQL introspection returned schema metadata. No full schema or mutation was requested."
       },
       {
@@ -706,7 +706,7 @@
           200
         ],
         "headerRegex": "(?i)application/json",
-        "bodyRegex": "(?s)(?=.*__schema)(?=.*queryType)",
+        "bodyRegex": "(?s)\\A(?=.*__schema)(?=.*queryType)",
         "otherInfo": "GraphQL introspection returned schema metadata at /api/graphql."
       }
     ]
@@ -769,7 +769,7 @@
         "status": [
           200
         ],
-        "bodyRegex": "(?s)(?=.*openfire\\.log)(?=.*org\\.jivesoftware\\.)",
+        "bodyRegex": "(?s)\\A(?=.*openfire\\.log)(?=.*org\\.jivesoftware\\.)",
         "otherInfo": "The setup path traversal returned the Openfire log page. Log content is not included."
       }
     ]
@@ -820,7 +820,7 @@
         "status": [
           200
         ],
-        "bodyRegex": "(?is)(?=.*Create an administrator account)(?=.*goanywhere)",
+        "bodyRegex": "(?is)\\A(?=.*Create an administrator account)(?=.*goanywhere)",
         "otherInfo": "The GoAnywhere initial account setup wizard is reachable unauthenticated. No account was created."
       }
     ]
@@ -868,7 +868,7 @@
         "status": [
           200
         ],
-        "bodyRegex": "(?s)(?=.*URLToken\\(cgi_path\\))(?=.*pppoe)(?=.*wan)",
+        "bodyRegex": "(?s)\\A(?=.*URLToken\\(cgi_path\\))(?=.*pppoe)(?=.*wan)",
         "otherInfo": "The router info page was reachable through the path traversal."
       }
     ]
@@ -892,7 +892,7 @@
           200
         ],
         "headerRegex": "(?i)application/json",
-        "bodyRegex": "(?s)(?=.*agent)(?=.*protocol)",
+        "bodyRegex": "(?s)\\A(?=.*agent)(?=.*protocol)",
         "otherInfo": "Jolokia version endpoint is exposed unauthenticated. No MBean operation was invoked."
       }
     ]
@@ -949,7 +949,7 @@
           200
         ],
         "headerRegex": "(?i)application/json",
-        "bodyRegex": "(?s)(?=(?:.*\"swagger\"|.*\"openapi\"))(?=.*\"paths\")",
+        "bodyRegex": "(?s)\\A(?=(?:.*\"swagger\"|.*\"openapi\"))(?=.*\"paths\")",
         "otherInfo": "Swagger/OpenAPI document is exposed.",
         "minStrength": 1
       },
@@ -961,7 +961,7 @@
           200
         ],
         "headerRegex": "(?i)application/json",
-        "bodyRegex": "(?s)(?=(?:.*\"swagger\"|.*\"openapi\"))(?=.*\"paths\")",
+        "bodyRegex": "(?s)\\A(?=(?:.*\"swagger\"|.*\"openapi\"))(?=.*\"paths\")",
         "otherInfo": "Swagger/OpenAPI document is exposed.",
         "minStrength": 1
       },
@@ -973,7 +973,7 @@
           200
         ],
         "headerRegex": "(?i)application/json",
-        "bodyRegex": "(?s)(?=(?:.*\"swagger\"|.*\"openapi\"))(?=.*\"paths\")",
+        "bodyRegex": "(?s)\\A(?=(?:.*\"swagger\"|.*\"openapi\"))(?=.*\"paths\")",
         "otherInfo": "OpenAPI document is exposed.",
         "minStrength": 1
       },
@@ -985,7 +985,7 @@
           200
         ],
         "headerRegex": "(?i)application/json",
-        "bodyRegex": "(?s)(?=(?:.*\"swagger\"|.*\"openapi\"))(?=.*\"paths\")",
+        "bodyRegex": "(?s)\\A(?=(?:.*\"swagger\"|.*\"openapi\"))(?=.*\"paths\")",
         "otherInfo": "API docs document is exposed.",
         "minStrength": 1
       },
@@ -1056,7 +1056,7 @@
           200
         ],
         "headerRegex": "(?i)text/plain",
-        "bodyRegex": "(?s)(?=.*# HELP)(?=.*# TYPE)",
+        "bodyRegex": "(?s)\\A(?=.*# HELP)(?=.*# TYPE)",
         "otherInfo": "Prometheus metrics endpoint is exposed. Label values are not included in this alert.",
         "minStrength": 1
       },
@@ -1068,7 +1068,7 @@
           200
         ],
         "headerRegex": "(?i)text/plain",
-        "bodyRegex": "(?s)(?=.*# HELP)(?=.*# TYPE)",
+        "bodyRegex": "(?s)\\A(?=.*# HELP)(?=.*# TYPE)",
         "otherInfo": "Prometheus metrics endpoint is exposed via Actuator.",
         "minStrength": 1
       }
@@ -1094,7 +1094,7 @@
           200
         ],
         "headerRegex": "(?i)application/json",
-        "bodyRegex": "(?s)(?=.*lucene)(?=.*solr-spec-version)",
+        "bodyRegex": "(?s)\\A(?=.*lucene)(?=.*solr-spec-version)",
         "otherInfo": "The Solr admin system info endpoint is readable without authentication."
       },
       {
@@ -1106,7 +1106,7 @@
           200
         ],
         "headerRegex": "(?i)application/json",
-        "bodyRegex": "(?s)(?=.*\"status\")(?=.*\"responseHeader\")",
+        "bodyRegex": "(?s)\\A(?=.*\"status\")(?=.*\"responseHeader\")",
         "otherInfo": "Solr core status is readable without authentication. Core names are not included."
       }
     ]
@@ -1165,7 +1165,7 @@
           200
         ],
         "headerRegex": "(?i)application/json",
-        "bodyRegex": "(?s)(?=.*\"repositories\")(?=.*\\[)",
+        "bodyRegex": "(?s)\\A(?=.*\"repositories\")(?=.*\\[)",
         "otherInfo": "The registry catalog is readable anonymously. Repository names are not included."
       },
       {
@@ -1176,7 +1176,7 @@
           200
         ],
         "headerRegex": "(?i)application/json",
-        "bodyRegex": "(?s)(?=.*Config)(?=.*Member)",
+        "bodyRegex": "(?s)\\A(?=.*Config)(?=.*Member)",
         "otherInfo": "HashiCorp Consul agent API is readable without authentication."
       },
       {
@@ -1187,7 +1187,7 @@
           200
         ],
         "headerRegex": "(?i)application/json",
-        "bodyRegex": "(?s)(?=.*etcdserver)(?=.*etcdcluster)",
+        "bodyRegex": "(?s)\\A(?=.*etcdserver)(?=.*etcdcluster)",
         "otherInfo": "etcd version endpoint is exposed without authentication."
       },
       {

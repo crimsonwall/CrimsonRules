@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Seen;
 import com.crimsonwall.crimsonrules.support.HostHeaderSupport;
 import com.crimsonwall.crimsonrules.support.HostHeaderSupport.ProbePlan;
 import com.crimsonwall.crimsonrules.support.Support;
@@ -43,8 +44,6 @@ public class HostHeaderInjectionScanRule extends AbstractAppPlugin {
     private static final Logger LOGGER = LogManager.getLogger(HostHeaderInjectionScanRule.class);
     private static final String PREFIX = "crimsonrules.hostheader.";
     private static final int PLUGIN_ID = 60501;
-
-    private final Set<String> reported = ConcurrentHashMap.newKeySet();
 
     @Override
     public int getId() {
@@ -121,7 +120,7 @@ public class HostHeaderInjectionScanRule extends AbstractAppPlugin {
             return;
         }
         List<HostHeaderSupport.Variant> variants =
-                HostHeaderSupport.variantsForStrength(getAttackStrength().ordinal());
+                HostHeaderSupport.variantsForStrength(Support.level(getAttackStrength()));
         for (HostHeaderSupport.Variant variant : variants) {
             if (isStop()) {
                 return;
@@ -161,7 +160,7 @@ public class HostHeaderInjectionScanRule extends AbstractAppPlugin {
 
         if (HostHeaderSupport.isHostReflection(base, attack, plan)) {
             String dedupeKey = originalHost + "|" + variant.alertSuffix();
-            if (reported.add(dedupeKey)) {
+            if (Seen.first("HostHeaderInjectionScanRule|" + System.identityHashCode(getParent()) + "|" + dedupeKey)) {
                 String evidence =
                         Support.snippetAround(
                                 Support.fullResponse(attack), plan.canaryHost(), 80);
@@ -181,10 +180,10 @@ public class HostHeaderInjectionScanRule extends AbstractAppPlugin {
         }
 
         if (variant == HostHeaderSupport.Variant.HOST
-                && getAttackStrength().ordinal() >= 3
+                && Support.level(getAttackStrength()) >= 3
                 && HostHeaderSupport.isStatusEquivalent(base, attack)) {
             String dedupeKey = originalHost + "|arbitrary";
-            if (reported.add(dedupeKey)) {
+            if (Seen.first("HostHeaderInjectionScanRule|" + System.identityHashCode(getParent()) + "|" + dedupeKey)) {
                 newAlert()
                         .setAlertRef(PLUGIN_ID + "/arbitrary")
                         .setName(Constant.messages.getString(PREFIX + "arbitrary.name"))

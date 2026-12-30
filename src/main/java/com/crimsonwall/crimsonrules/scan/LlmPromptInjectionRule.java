@@ -66,7 +66,7 @@ public class LlmPromptInjectionRule extends AbstractKeyedParamRule {
         String baseline = Support.body(getBaseMsg());
         List<Task> tasks = tasks();
         int found = 0;
-        int maxTasks = getAttackStrength().ordinal() >= 1 ? tasks.size() : 2;
+        int maxTasks = Support.level(getAttackStrength()) >= 1 ? tasks.size() : 2;
         for (int i = 0; i < maxTasks; i++) {
             if (isStop()) {
                 return;

@@ -82,31 +82,62 @@ public class ExpressionCveRule extends AbstractKeyedHostRule {
         if (isStop()) return;
         // CVE-2024-36401 GeoServer: product fingerprint only; no XPath/exec payload is sent.
         HttpMessage gs = doRequest("GET", "/geoserver/web/", "", null, null, null, true, false, false, false);
-        if (gs != null && Support.status(gs) == 200
-                && (Support.fullResponse(gs).toLowerCase(java.util.Locale.ROOT).contains("geoserver")
-                        || Support.fullResponse(gs).toLowerCase(java.util.Locale.ROOT).contains("geotools"))) {
-            raise("60529/geoserver-36401", "CVE-2024-36401",
-                    "GET /geoserver/web/ product fingerprint (no exploit payload sent)", "GeoServer", gs);
+        if (isProduct(gs, "geoserver", "geotools")) {
+            fingerprint("60529/geoserver-36401", "CVE-2024-36401", "GeoServer", gs);
             return;
         }
         if (isStop()) return;
         // CVE-2024-38856 Apache OFBiz: product fingerprint only; no expression is evaluated.
         HttpMessage ofbiz = doRequest("GET", "/webtools/control/main", "", null, null, null, true, false, false, false);
-        if (ofbiz != null && Support.status(ofbiz) == 200
-                && Support.fullResponse(ofbiz).toLowerCase(java.util.Locale.ROOT).contains("ofbiz")) {
-            raise("60529/ofbiz-38856", "CVE-2024-38856",
-                    "GET /webtools/control/main product fingerprint (no exploit payload sent)", "Apache OFBiz", ofbiz);
+        if (isProduct(ofbiz, "ofbiz")) {
+            fingerprint("60529/ofbiz-38856", "CVE-2024-38856", "Apache OFBiz", ofbiz);
             return;
         }
         if (isStop()) return;
         // CVE-2024-4040 CrushFTP: product fingerprint only; no template/VFS payload is sent.
         HttpMessage crush = doRequest("GET", "/", "", null, null, null, true, false, false, false);
-        if (crush != null
-                && (Support.headersAndStatus(crush).toLowerCase(java.util.Locale.ROOT).contains("crushftp")
-                        || Support.body(crush).toLowerCase(java.util.Locale.ROOT).contains("crushftp"))) {
-            raise("60529/crushftp-4040", "CVE-2024-4040",
-                    "GET / product fingerprint (no exploit payload sent)", "CrushFTP", crush);
+        if (crush != null && containsAny(crush, "crushftp")) {
+            fingerprint("60529/crushftp-4040", "CVE-2024-4040", "CrushFTP", crush);
         }
+    }
+
+    private static boolean containsAny(HttpMessage msg, String... names) {
+        String text = Support.fullResponse(msg).toLowerCase(java.util.Locale.ROOT);
+        for (String name : names) {
+            if (text.contains(name)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // The name must be in the answer for this path, not in every answer of the site.
+    private boolean isProduct(HttpMessage msg, String... names) {
+        return msg != null
+                && Support.status(msg) == 200
+                && containsAny(msg, names)
+                && !matchesRandomPath(
+                        msg, other -> Support.status(other) == 200 && containsAny(other, names));
+    }
+
+    // A product name shows no vulnerability. Report it as information only.
+    private void fingerprint(String ref, String cve, String product, HttpMessage msg) {
+        newAlert()
+                .setAlertRef(ref)
+                .setName(RuleSupport.msg(messageKey() + "fingerprint.name", product, cve))
+                .setRisk(Alert.RISK_INFO)
+                .setConfidence(Alert.CONFIDENCE_LOW)
+                .setDescription(getDescription())
+                .setSolution(getSolution())
+                .setReference(getReference())
+                .setCweId(getCweId())
+                .setWascId(getWascId())
+                .setTags(getAlertTags())
+                .setAttack("Product fingerprint only. No exploit payload was sent.")
+                .setEvidence(RuleSupport.evidenceFor(msg, null, product))
+                .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
+                .setMessage(msg)
+                .raise();
     }
 
     private void raise(String ref, String cve, String attack, String product, HttpMessage msg) {

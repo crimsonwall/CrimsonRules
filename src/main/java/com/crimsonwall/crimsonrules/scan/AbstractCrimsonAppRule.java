@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Anonymous;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import java.io.IOException;
 import java.util.Map;
@@ -55,7 +56,15 @@ public abstract class AbstractCrimsonAppRule extends AbstractAppPlugin {
                 escapedPath,
                 relative);
         try {
-            sendAndReceive(msg, followRedirects);
+            if (stripAuth && Anonymous.isForcedUserMode()) {
+                // A probe that claims "no authentication" cannot be sent in this mode.
+                return null;
+            }
+            if (stripAuth && Anonymous.hasScanUser(getParent(), msg)) {
+                Anonymous.send(msg, null, followRedirects);
+            } else {
+                sendAndReceive(msg, followRedirects);
+            }
             return msg;
         } catch (IOException | RuntimeException e) {
             LOGGER.debug("Probe failed: {}", e.getMessage());

@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Seen;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.util.List;
@@ -46,8 +47,6 @@ public class WebShellUiPassiveRule extends PluginPassiveScanner {
                     new Sig("60600/r57", Pattern.compile("(?is)r57shell"), RuleSupport.msg("crimsonrules.webshellname.r57")),
                     new Sig("60600/jspspy", Pattern.compile("(?is)(JspSpy\\s+Codz|JspSpy\\s+Ver:|JspSpyPwd)"), RuleSupport.msg("crimsonrules.webshellname.jspspy")),
                     new Sig("60600/laudanum", Pattern.compile("(?is)Laudanum.{0,300}(password|login)"), RuleSupport.msg("crimsonrules.webshellname.laudanum")));
-
-    private final Set<String> reported = ConcurrentHashMap.newKeySet();
 
     @Override
     public int getPluginId() {
@@ -81,7 +80,7 @@ public class WebShellUiPassiveRule extends PluginPassiveScanner {
         for (Sig sig : SIGS) {
             if (!sig.pattern().matcher(body).find()) continue;
             String key = msg.getRequestHeader().getURI() + "|" + sig.ref();
-            if (!reported.add(key)) continue;
+            if (!Seen.first("WebShellUiPassiveRule|" + 0 + "|" + key)) continue;
             int risk = executableExt ? Alert.RISK_HIGH : Alert.RISK_INFO;
             int confidence = executableExt ? Alert.CONFIDENCE_HIGH : Alert.CONFIDENCE_LOW;
             newAlert()

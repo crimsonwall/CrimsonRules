@@ -51,8 +51,14 @@ public class HostPathConfusionRule extends AbstractKeyedHostRule {
         if (host.isEmpty()) {
             return;
         }
-        int baseStatus = Support.status(base);
-        String baseBody = Support.compact(Support.body(base));
+        // Compare with a fresh answer. The stored message can be old.
+        HttpMessage fresh = send(null);
+        HttpMessage again = fresh == null ? null : send(null);
+        if (again == null || differs(fresh, again)) {
+            // The page changes by itself, so a difference proves nothing.
+            return;
+        }
+        int baseStatus = Support.status(fresh);
         String[] suffixes = {"/crimson", "?crimson=1", "#crimson"};
         for (String suffix : suffixes) {
             if (isStop()) {
@@ -60,23 +66,19 @@ public class HostPathConfusionRule extends AbstractKeyedHostRule {
             }
             String marker = "crimsonpath" + Support.randomString(6);
             String hostValue = host + suffix.replace("crimson", marker);
-            HttpMessage attack = getNewMsg();
-            Map<String, Object> props = new HashMap<>();
-            props.put("host", hostValue);
-            attack.setUserObject(props);
-            try {
-                sendAndReceive(attack, false);
-            } catch (Exception e) {
+            HttpMessage attack = send(hostValue);
+            if (attack == null) {
                 continue;
             }
             int status = Support.status(attack);
-            String body = Support.compact(Support.body(attack));
-            boolean changed = status != baseStatus;
-            if (!changed && !body.equals(baseBody)) {
-                int max = Math.max(1, Math.max(body.length(), baseBody.length()));
-                changed = Math.abs(body.length() - baseBody.length()) / (double) max >= 0.25;
+            // An error answer is the correct reaction to a bad Host header.
+            if (status < 200 || status >= 300 || !differs(fresh, attack)) {
+                continue;
             }
-            if (changed && !body.contains(marker)) {
+            HttpMessage repeat = send(hostValue);
+            if (repeat != null
+                    && !differs(attack, repeat)
+                    && !Support.body(attack).contains(marker)) {
                 newAlert()
                         .setAlertRef("60517/path-confusion")
                         .setName(RuleSupport.msg(messageKey() + "alert.name"))
@@ -96,5 +98,30 @@ public class HostPathConfusionRule extends AbstractKeyedHostRule {
                 return;
             }
         }
+    }
+
+    private HttpMessage send(String hostValue) {
+        HttpMessage msg = getNewMsg();
+        if (hostValue != null) {
+            Map<String, Object> props = new HashMap<>();
+            props.put("host", hostValue);
+            msg.setUserObject(props);
+        }
+        try {
+            sendAndReceive(msg, false);
+            return msg;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    static boolean differs(HttpMessage first, HttpMessage second) {
+        if (Support.status(first) != Support.status(second)) {
+            return true;
+        }
+        String a = Support.compact(Support.body(first));
+        String b = Support.compact(Support.body(second));
+        int max = Math.max(1, Math.max(a.length(), b.length()));
+        return !a.equals(b) && Math.abs(a.length() - b.length()) / (double) max >= 0.25;
     }
 }

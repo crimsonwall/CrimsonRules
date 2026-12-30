@@ -32,7 +32,10 @@ import org.json.JSONObject;
 public final class JwtSupport {
 
     private static final Pattern JWT =
-            Pattern.compile("eyJ[A-Za-z0-9_-]{4,}\\.[A-Za-z0-9_-]*\\.[A-Za-z0-9_-]*");
+            // The left boundary and the limits keep the search time linear on hostile text.
+            Pattern.compile(
+                    "(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{4,4096}+\\.[A-Za-z0-9_-]{0,16384}+"
+                            + "\\.[A-Za-z0-9_-]{0,8192}+");
 
     private JwtSupport() {}
 
@@ -121,12 +124,16 @@ public final class JwtSupport {
             return null;
         }
         String sig = parts[2];
-        char last = sig.charAt(sig.length() - 1);
-        char replacement = last == 'A' ? 'B' : 'A';
-        if (last == replacement) {
-            replacement = last == 'B' ? 'C' : 'B';
-        }
-        return parts[0] + "." + parts[1] + "." + sig.substring(0, sig.length() - 1) + replacement;
+        // The last character can hold only padding bits. A middle character always counts.
+        int middle = sig.length() / 2;
+        char replacement = sig.charAt(middle) == 'A' ? 'B' : 'A';
+        return parts[0]
+                + "."
+                + parts[1]
+                + "."
+                + sig.substring(0, middle)
+                + replacement
+                + sig.substring(middle + 1);
     }
 
     /** Whether a response body looks like an authentication/authorization failure. */

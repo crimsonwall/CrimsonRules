@@ -117,7 +117,15 @@ public class EditorResidualFilesRule extends AbstractKeyedHostRule {
                 continue;
             }
             String body = Support.body(msg);
-            if (sig.pattern().matcher(body).find() && !body.contains("<html")) {
+            if (sig.pattern().matcher(body).find()
+                    && !body.contains("<html")
+                    && !matchesRandomPath(
+                            msg,
+                            other ->
+                                    Support.status(other) == 200
+                                            && sig.pattern()
+                                                    .matcher(Support.body(other))
+                                                    .find())) {
                 newAlert()
                         .setAlertRef(sig.ref())
                         .setName(sig.name())

@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Support;
 import com.crimsonwall.crimsonrules.support.BlindCodeInjectionSupport;
 import com.crimsonwall.crimsonrules.support.BlindCodeInjectionSupport.Payload;
 import java.io.IOException;
@@ -135,9 +136,9 @@ public class BlindCodeInjectionScanRule extends AbstractAppParamPlugin {
         } catch (Exception ignored) {
             // Unknown path means all language payloads are attempted.
         }
-        int confirmations = getAttackStrength().ordinal() >= 2 ? 2 : 1;
+        int confirmations = Support.level(getAttackStrength()) >= 2 ? 2 : 1;
         List<Payload> payloads = BlindCodeInjectionSupport.payloadsFor(path);
-        if (getAttackStrength().ordinal() == 0) {
+        if (Support.level(getAttackStrength()) == 0) {
             // LOW: only one payload per language.
             payloads = limitPerLanguage(payloads, 1);
         }

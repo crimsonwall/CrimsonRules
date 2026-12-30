@@ -97,7 +97,9 @@ public class ParserDiscrepancyRule extends AbstractKeyedAppRule {
             }
             int status = Support.status(attack);
             String body = Support.compact(Support.body(attack));
-            if (status != baseStatus || (body.length() != baseBody.length() && !body.equals(baseBody))) {
+            if ((status != baseStatus
+                            || (body.length() != baseBody.length() && !body.equals(baseBody)))
+                    && isStableDifference(baseline, attack)) {
                 newAlert()
                         .setAlertRef("60514/header-shape")
                         .setName(RuleSupport.msg(messageKey() + "alert.name"))
@@ -117,5 +119,24 @@ public class ParserDiscrepancyRule extends AbstractKeyedAppRule {
                 return;
             }
         }
+    }
+
+    // One sample can differ by chance. The baseline must be stable and the answer must repeat.
+    private boolean isStableDifference(HttpMessage baseline, HttpMessage attack) {
+        HttpMessage baseline2 = baseline.cloneRequest();
+        HttpMessage attack2 = attack.cloneRequest();
+        try {
+            sendAndReceive(baseline2, false);
+            sendAndReceive(attack2, false);
+        } catch (java.io.IOException | RuntimeException e) {
+            return false;
+        }
+        return same(baseline, baseline2) && same(attack, attack2) && !same(baseline2, attack2);
+    }
+
+    private static boolean same(HttpMessage first, HttpMessage second) {
+        return Support.status(first) == Support.status(second)
+                && Support.compact(Support.body(first))
+                        .equals(Support.compact(Support.body(second)));
     }
 }

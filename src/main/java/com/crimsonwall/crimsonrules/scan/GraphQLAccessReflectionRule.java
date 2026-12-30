@@ -90,23 +90,55 @@ public class GraphQLAccessReflectionRule extends AbstractKeyedHostRule {
         if (!isGraphQLData(attack)) {
             return false;
         }
+        // {__typename} is normally public. Only protected data without credentials is a finding.
+        HttpMessage data = baseHadAuth ? replayBaseQuery(path) : null;
+        boolean exposed = data != null;
+        if (exposed) {
+            attack = data;
+        }
         newAlert()
-                .setAlertRef("60571/unauth-query")
-                .setName(RuleSupport.msg(messageKey() + "unauth.name"))
-                .setRisk(baseHadAuth ? Alert.RISK_HIGH : Alert.RISK_MEDIUM)
-                .setConfidence(baseHadAuth ? Alert.CONFIDENCE_HIGH : Alert.CONFIDENCE_MEDIUM)
+                .setAlertRef(exposed ? "60571/unauth-data" : "60571/unauth-query")
+                .setName(RuleSupport.msg(messageKey() + (exposed ? "data.name" : "unauth.name")))
+                .setRisk(exposed ? Alert.RISK_HIGH : Alert.RISK_INFO)
+                .setConfidence(Alert.CONFIDENCE_MEDIUM)
                 .setDescription(getDescription())
                 .setSolution(getSolution())
                 .setReference(getReference())
                 .setCweId(getCweId())
                 .setWascId(getWascId())
                 .setTags(getAlertTags())
-                .setAttack("Unauthenticated GraphQL {__typename} at " + path)
-                .setEvidence(RuleSupport.evidenceFor(attack, null, "__typename"))
+                .setAttack("Unauthenticated GraphQL request at " + path)
+                .setEvidence(RuleSupport.evidenceFor(attack, null, "data"))
                 .setOtherInfo(RuleSupport.msg(messageKey() + "unauth.otherinfo"))
                 .setMessage(attack)
                 .raise();
         return true;
+    }
+
+    // Sends the original query without credentials. Returns it when it gives the same data.
+    private HttpMessage replayBaseQuery(String path) {
+        HttpMessage base = getBaseMsg();
+        String body = base.getRequestBody().toString();
+        if (!path.equals(base.getRequestHeader().getURI().getEscapedPath())
+                || !isReadQuery(body)
+                || Support.status(base) != 200) {
+            return null;
+        }
+        HttpMessage replay =
+                doRequest("POST", path, "", body, "application/json", null, true, false, false, false);
+        if (replay == null
+                || Support.status(replay) != 200
+                || Support.body(replay).contains("\"errors\"")
+                || !Support.compact(Support.body(replay))
+                        .equals(Support.compact(Support.body(base)))) {
+            return null;
+        }
+        return replay;
+    }
+
+    // Never replay a mutation, because it changes data.
+    static boolean isReadQuery(String body) {
+        return body.contains("\"query\"") && !body.contains("mutation");
     }
 
     private boolean checkReflection(String path) {

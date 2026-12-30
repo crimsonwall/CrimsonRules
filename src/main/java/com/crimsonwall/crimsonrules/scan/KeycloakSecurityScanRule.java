@@ -109,7 +109,7 @@ public class KeycloakSecurityScanRule extends AbstractKeyedHostRule {
                 }
             }
         }
-        String workingRealmBase = realmBases.get(0);
+        String workingRealmBase = null;
         for (String rb : realmBases) {
             if (isStop()) return;
             if (checkDiscovery(rb)) {
@@ -134,7 +134,10 @@ public class KeycloakSecurityScanRule extends AbstractKeyedHostRule {
             }
         }
         if (isStop()) return;
-        checkTokenCors(workingRealmBase + "/protocol/openid-connect/token");
+        // Only a confirmed Keycloak realm has a Keycloak token endpoint.
+        if (workingRealmBase != null) {
+            checkTokenCors(workingRealmBase + "/protocol/openid-connect/token");
+        }
     }
 
     private boolean checkDiscovery(String realmBase) {
@@ -176,7 +179,11 @@ public class KeycloakSecurityScanRule extends AbstractKeyedHostRule {
             raise("60572/pkce-not-advertised", "PKCE S256 not advertised", Alert.RISK_LOW, Alert.CONFIDENCE_MEDIUM,
                     "code_challenge_methods_supported=" + (pkce == null ? "missing" : pkce.toString()), msg);
         }
-        return true;
+        return isKeycloakIssuer(json.optString("issuer", ""));
+    }
+
+    static boolean isKeycloakIssuer(String issuer) {
+        return issuer.contains("/realms/");
     }
 
     private boolean checkAdminRest(String path) {
