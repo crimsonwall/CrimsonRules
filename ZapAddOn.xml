@@ -1,6 +1,6 @@
 <zapaddon>
     <name>CrimsonRules</name>
-    <version>0.3.8</version>
+    <version>0.3.9</version>
     <status>beta</status>
     <description>Additional high-signal active scan rules for ZAP, filling gaps left by the built-in Active Scanner and inspired by Burp's ActiveScan++.</description>
     <author>Renico Koen / CrimsonWall</author>
