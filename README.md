@@ -2,7 +2,7 @@
 
 **More active and passive scan rules for ZAP — filling gaps left by ZAP's bundled scanners and inspired by Burp's ActiveScan++.**
 
-![CrimsonRules](https://img.shields.io/badge/version-0.3.8--beta-red)
+![CrimsonRules](https://img.shields.io/badge/version-0.3.9--beta-red)
 ![ZAP](https://img.shields.io/badge/ZAP-2.17.0%2B-blue)
 ![License](https://img.shields.io/badge/license-Apache%202.0-green)
 
@@ -124,8 +124,8 @@ Passive rules send **no requests**; they inspect proxied request/response traffi
 
 ## Installation
 
-1. Download `crimsonrules-beta-0.3.8.zap` from Releases (or build it below).
-2. In ZAP, open **Manage Add-ons → Install** (or **File → Load Add-on File…**).
+1. Download the `.zap` from the [releases page](https://github.com/crimsonwall/CrimsonRules/releases) (or build it below).
+2. In ZAP, load it via **File > Load Add-on File...** (or **Tools > Manage Add-ons**, then **Load Add-on from File**).
 3. Select the `.zap` file.
 4. Optionally open **Tools → Options → CrimsonRules** and review the opt-in switches.
 
@@ -141,7 +141,7 @@ cd crimsonrules
 ./gradlew spotlessApply build
 ```
 
-The add-on is written to `build/zapAddOn/bin/crimsonrules-beta-0.3.8.zap`.
+The add-on is written to `build/zapAddOn/bin/crimsonrules-beta-0.3.9.zap`.
 
 Useful commands:
 
