@@ -1,0 +1,21 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>CrimsonRules Options</title></head>
+<body>
+<h1>Options</h1>
+<p>All switches default to a safe configuration. Enable intrusive probes only with written
+authorization for the target.</p>
+<ul>
+<li><b>allowIntrusive</b> &mdash; enables intrusive parser-discrepancy probes (60514).</li>
+<li><b>allowCachePoisoning</b> &mdash; enables isolated cache-poisoning probes (60518, 60557).</li>
+<li><b>allowUploadProbes</b> &mdash; enables session-upload/upload probes (60512 and related).</li>
+<li><b>allowWebShellCanaries</b> &mdash; enables safe echo/eval canaries against common web-shell paths (60565).</li>
+<li><b>allowThirdPartyBuckets</b> &mdash; enables read-only checks of third-party bucket URLs discovered in responses (60524). Requires a host allow-list and, when a context exists, in-scope status.</li>
+<li><b>thirdPartyBucketAllowlist</b> &mdash; comma-separated bucket hostnames (exact or parent domain).</li>
+<li><b>maxRequestsPerHost</b> &mdash; maximum active probe requests per host per session (default 400, 0 = unlimited); skipped probes are counted in <code>getDiagnostics</code>.</li>
+<li><b>sharedProbeCache</b> &mdash; shares short-lived stripped-auth GET responses between rules in the same session (default on).</li>
+</ul>
+<p>Changes made through the API are logged. The <code>getConfig</code> view reports current values,
+<code>ruleCount</code> and <code>dataRuleCount</code>.</p>
+</body></html>

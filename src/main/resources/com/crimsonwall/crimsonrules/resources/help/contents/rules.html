@@ -1,0 +1,100 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>CrimsonRules Rule Families</title></head>
+<body>
+<h1>Rule Families</h1>
+<p>CrimsonRules ships 75 active rules and 6 passive rules.
+Rule IDs are stable and can be used in scan policies and alert filters.</p>
+<h2>Active scan rules</h2>
+<table border="1" cellpadding="4" cellspacing="0">
+<tr><th>ID</th><th>Rule</th></tr>
+<tr><td>60501</td><td>Host Header Injection</td></tr>
+<tr><td>60502</td><td>Edge Side Include Injection</td></tr>
+<tr><td>60503</td><td>Suspicious Input Transformation</td></tr>
+<tr><td>60504</td><td>Blind Code Injection (Language-Specific Timing)</td></tr>
+<tr><td>60505</td><td>Struts2 OGNL Content-Type RCE (CVE-2017-5638)</td></tr>
+<tr><td>60506</td><td>Struts2 Namespace OGNL RCE (CVE-2018-11776)</td></tr>
+<tr><td>60507</td><td>Rails File Disclosure (CVE-2019-5418)</td></tr>
+<tr><td>60508</td><td>JetLeak (CVE-2015-2080)</td></tr>
+<tr><td>60509</td><td>XML Input Handling Detected</td></tr>
+<tr><td>60510</td><td>Google API Key Detected</td></tr>
+<tr><td>60511</td><td>NoSQL Injection</td></tr>
+<tr><td>60512</td><td>PHP2Shell (CVE-2026-109618 / CVE-2026-109619)</td></tr>
+<tr><td>60513</td><td>OAuth/OIDC Discovery Metadata Found</td></tr>
+<tr><td>60514</td><td>HTTP/1.1 Parser Discrepancy (Conservative)</td></tr>
+<tr><td>60515</td><td>Server-Side Prototype Pollution</td></tr>
+<tr><td>60516</td><td>ORM Leak / Filter Operator Injection</td></tr>
+<tr><td>60517</td><td>Host Header Path Confusion</td></tr>
+<tr><td>60518</td><td>Next.js Middleware Bypass</td></tr>
+<tr><td>60519</td><td>Vite Dev Server Exposure</td></tr>
+<tr><td>60520</td><td>WordPress REST Route Confusion (wp2shell)</td></tr>
+<tr><td>60521</td><td>Possible Starlette/Uvicorn Server</td></tr>
+<tr><td>60522</td><td>LLM Prompt Injection Sink</td></tr>
+<tr><td>60523</td><td>Cloud Metadata SSRF</td></tr>
+<tr><td>60524</td><td>Cloud Storage Bucket Exposure</td></tr>
+<tr><td>60525</td><td>Editor Residual Files and Config Disclosure</td></tr>
+<tr><td>60526</td><td>Magento Template Injection (StyleSmuggler)</td></tr>
+<tr><td>60527</td><td>Apache Axis 1.x Exposure</td></tr>
+<tr><td>60528</td><td>TeamCity Authentication Bypass (CVE-2024-27198)</td></tr>
+<tr><td>60529</td><td>Expression Evaluation CVE Family</td></tr>
+<tr><td>60530</td><td>Apache HTTP Server Path Traversal (CVE-2021-41773/42013)</td></tr>
+<tr><td>60531</td><td>F5 BIG-IP CVE Checks (CVE-2020-5902 / CVE-2022-1388)</td></tr>
+<tr><td>60532</td><td>Cisco ASA/FTD Path Traversal (CVE-2020-3452)</td></tr>
+<tr><td>60533</td><td>Oracle WebLogic Console Path Traversal (CVE-2020-14882)</td></tr>
+<tr><td>60534</td><td>Joomla! Webservice Config Disclosure (CVE-2023-23752)</td></tr>
+<tr><td>60535</td><td>Ivanti Connect Secure Auth Bypass (CVE-2023-46805)</td></tr>
+<tr><td>60536</td><td>ConnectWise ScreenConnect Auth Bypass (CVE-2024-1709)</td></tr>
+<tr><td>60537</td><td>Check Point Quantum Gateway File Disclosure (CVE-2024-24919)</td></tr>
+<tr><td>60538</td><td>Palo Alto PAN-OS Auth Bypass (CVE-2024-0012)</td></tr>
+<tr><td>60539</td><td>Langflow CVE-2025-3248</td></tr>
+<tr><td>60540</td><td>Fortinet FortiOS/FortiProxy Auth Bypass (CVE-2022-40684)</td></tr>
+<tr><td>60541</td><td>Confluence Setup-Restore Auth Bypass (CVE-2023-22518)</td></tr>
+<tr><td>60542</td><td>Jinja2 / Flask SSTI</td></tr>
+<tr><td>60543</td><td>Spring Boot Actuator Sensitive Endpoints</td></tr>
+<tr><td>60544</td><td>H2 Database Console Exposure</td></tr>
+<tr><td>60545</td><td>Elasticsearch/OpenSearch Exposure</td></tr>
+<tr><td>60546</td><td>Docker Engine API Exposure</td></tr>
+<tr><td>60547</td><td>Kubernetes API Anonymous Access</td></tr>
+<tr><td>60548</td><td>GraphQL Introspection Enabled</td></tr>
+<tr><td>60549</td><td>PHP-CGI CVE-2024-4577</td></tr>
+<tr><td>60550</td><td>Zabbix SAML SSO Auth Bypass (CVE-2022-23131)</td></tr>
+<tr><td>60551</td><td>Openfire Admin Console Path Traversal (CVE-2023-32315)</td></tr>
+<tr><td>60552</td><td>Adobe ColdFusion File Read (CVE-2023-26360)</td></tr>
+<tr><td>60553</td><td>Fortra GoAnywhere MFT Auth Bypass (CVE-2024-0204)</td></tr>
+<tr><td>60554</td><td>ForgeRock OpenAM Path Traversal (CVE-2021-35464)</td></tr>
+<tr><td>60555</td><td>Arcadyan/Buffalo Router Path Traversal (CVE-2021-20090)</td></tr>
+<tr><td>60556</td><td>Jolokia JMX Agent Exposure</td></tr>
+<tr><td>60557</td><td>Web Cache Poisoning via Unkeyed Headers</td></tr>
+<tr><td>60558</td><td>API Documentation Exposure</td></tr>
+<tr><td>60559</td><td>Jenkins Script Console Exposure</td></tr>
+<tr><td>60560</td><td>Prometheus Metrics Exposure</td></tr>
+<tr><td>60561</td><td>Apache Solr Admin Exposure</td></tr>
+<tr><td>60562</td><td>WordPress Version Detection</td></tr>
+<tr><td>60563</td><td>nginx Feature Surface (Version Not Verifiable)</td></tr>
+<tr><td>60564</td><td>Web Shell Active Fingerprint</td></tr>
+<tr><td>60565</td><td>Web Shell Canary Probe</td></tr>
+<tr><td>60566</td><td>WebSocket Origin Validation (CSWSH)</td></tr>
+<tr><td>60567</td><td>Internal Service API Exposure</td></tr>
+<tr><td>60568</td><td>IDOR / Object Reference Tampering</td></tr>
+<tr><td>60569</td><td>Drupal/Joomla Version Detection</td></tr>
+<tr><td>60570</td><td>Source Map / Build Artifact Exposure</td></tr>
+<tr><td>60571</td><td>GraphQL Unauthenticated Access and Reflection</td></tr>
+<tr><td>60572</td><td>Keycloak Security Misconfiguration</td></tr>
+<tr><td>60573</td><td>Legacy IdentityServer4-style OIDC Server</td></tr>
+<tr><td>60574</td><td>Unsigned JWT (alg:none) Accepted</td></tr>
+<tr><td>60575</td><td>Null JWT or Invalid JWT Signature Accepted</td></tr>
+</table>
+<h2>Passive scan rules</h2>
+<table border="1" cellpadding="4" cellspacing="0">
+<tr><th>ID</th><th>Rule</th></tr>
+<tr><td>60600</td><td>Web Shell UI Response Fingerprint</td></tr>
+<tr><td>60601</td><td>Web Shell Management Traffic</td></tr>
+<tr><td>60602</td><td>Web Shell Source Code Exposure</td></tr>
+<tr><td>60603</td><td>Non-Java Deserialization Markers</td></tr>
+<tr><td>60604</td><td>Legacy IdentityServer4-style OIDC Server</td></tr>
+<tr><td>60605</td><td>Unsigned or alg:none JWT Observed</td></tr>
+</table>
+<p>See the project README for opt-in requirements, attack-strength behaviour, API usage and
+overlap notes with built-in ZAP rules.</p>
+</body></html>
