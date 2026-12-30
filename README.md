@@ -14,8 +14,6 @@ CrimsonRules is a beta ZAP add-on with **81 scan rules** (75 active `60501`–`6
 
 Safe read-only rules run by default. Intrusive probes (parser discrepancy, cache poisoning, upload probes, web-shell canaries and allow-listed third-party bucket checks) are **off by default** and must be enabled in **Options → CrimsonRules** or through the API.
 
-The full research and proposal record is in [`docs/30dec.md`](docs/30dec.md), the code/usability review and status in [`docs/REVIEW.md`](docs/REVIEW.md), and the earlier gap analysis in [`docs/GAP_ANALYSIS.md`](docs/GAP_ANALYSIS.md).
-
 ---
 
 ## Included active scan rules
@@ -246,8 +244,6 @@ Alerts use stable sub-reference IDs such as `60501/host`, `60503/unicode-bitwise
 
 ## Research and references
 
-- [Gap analysis and proposal](docs/GAP_ANALYSIS.md)
-- [Review and improvement status](docs/REVIEW.md)
 - [ActiveScan++](https://github.com/PortSwigger/active-scan-plus-plus)
 - [ZAP Active Scan Rules (release)](https://www.zaproxy.org/docs/desktop/addons/active-scan-rules/)
 - [ZAP Active Scan Rules (beta)](https://www.zaproxy.org/docs/desktop/addons/active-scan-rules-beta/)
