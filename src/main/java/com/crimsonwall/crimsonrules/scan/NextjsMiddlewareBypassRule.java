@@ -18,6 +18,7 @@
 package com.crimsonwall.crimsonrules.scan;
 
 import com.crimsonwall.crimsonrules.config.CrimsonRulesConfig;
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import org.parosproxy.paros.core.scanner.Alert;
@@ -104,22 +105,23 @@ public class NextjsMiddlewareBypassRule extends AbstractKeyedAppRule {
                     && status < 300
                     && !body.equals(baseBody);
             if (bypass) {
-                newAlert()
-                        .setAlertRef("60518/middleware-bypass")
-                        .setName(RuleSupport.msg(messageKey() + "alert.name"))
-                        .setRisk(Alert.RISK_HIGH)
-                        .setConfidence(Alert.CONFIDENCE_MEDIUM)
-                        .setDescription(getDescription())
-                        .setSolution(getSolution())
-                        .setReference(getReference())
-                        .setCweId(getCweId())
-                        .setWascId(getWascId())
-                        .setTags(getAlertTags())
-                        .setAttack("x-middleware-subrequest: " + value)
-                        .setEvidence("baseline status=" + baseStatus + ", attack status=" + status)
-                        .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
-                        .setMessage(attack)
-                        .raise();
+                Thresholds.raise(
+                        newAlert()
+                                .setAlertRef("60518/middleware-bypass")
+                                .setName(RuleSupport.msg(messageKey() + "alert.name"))
+                                .setRisk(Alert.RISK_HIGH)
+                                .setConfidence(Alert.CONFIDENCE_MEDIUM)
+                                .setDescription(getDescription())
+                                .setSolution(getSolution())
+                                .setReference(getReference())
+                                .setCweId(getCweId())
+                                .setWascId(getWascId())
+                                .setTags(getAlertTags())
+                                .setAttack("x-middleware-subrequest: " + value)
+                                .setEvidence("baseline status=" + baseStatus + ", attack status=" + status)
+                                .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
+                                .setMessage(attack),
+                        getAlertThreshold());
                 return;
             }
         }
@@ -151,22 +153,23 @@ public class NextjsMiddlewareBypassRule extends AbstractKeyedAppRule {
         }
         HttpMessage replay = doRequest("GET", path, "", null, null, null, true, false, false, false);
         if (replay != null && Support.body(replay).contains(canaryHost)) {
-            newAlert()
-                    .setAlertRef("60518/cache-poisoning")
-                    .setName(RuleSupport.msg(messageKey() + "cachepoison.name"))
-                    .setRisk(Alert.RISK_HIGH)
-                    .setConfidence(Alert.CONFIDENCE_MEDIUM)
-                    .setDescription(RuleSupport.msg(messageKey() + "cachepoison.desc"))
-                    .setSolution(getSolution())
-                    .setReference(getReference())
-                    .setCweId(getCweId())
-                    .setWascId(getWascId())
-                    .setTags(getAlertTags())
-                    .setAttack("X-Forwarded-Host reflected and replayed from cache on isolated path " + path)
-                    .setEvidence(canaryHost)
-                    .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
-                    .setMessage(replay)
-                    .raise();
+            Thresholds.raise(
+                    newAlert()
+                            .setAlertRef("60518/cache-poisoning")
+                            .setName(RuleSupport.msg(messageKey() + "cachepoison.name"))
+                            .setRisk(Alert.RISK_HIGH)
+                            .setConfidence(Alert.CONFIDENCE_MEDIUM)
+                            .setDescription(RuleSupport.msg(messageKey() + "cachepoison.desc"))
+                            .setSolution(getSolution())
+                            .setReference(getReference())
+                            .setCweId(getCweId())
+                            .setWascId(getWascId())
+                            .setTags(getAlertTags())
+                            .setAttack("X-Forwarded-Host reflected and replayed from cache on isolated path " + path)
+                            .setEvidence(canaryHost)
+                            .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
+                            .setMessage(replay),
+                    getAlertThreshold());
         }
     }
 }

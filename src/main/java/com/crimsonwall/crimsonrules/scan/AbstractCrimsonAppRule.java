@@ -19,6 +19,7 @@ package com.crimsonwall.crimsonrules.scan;
 
 import com.crimsonwall.crimsonrules.support.Anonymous;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
+import com.crimsonwall.crimsonrules.support.Seen;
 import java.io.IOException;
 import java.util.Map;
 import org.apache.logging.log4j.LogManager;
@@ -30,6 +31,31 @@ import org.parosproxy.paros.network.HttpMessage;
 public abstract class AbstractCrimsonAppRule extends AbstractAppPlugin {
 
     private static final Logger LOGGER = LogManager.getLogger(AbstractCrimsonAppRule.class);
+
+    /**
+     * Sends a message with exactly the credentials that it holds. ZAP does not add the session of
+     * the scan user. Returns false when forced-user mode makes that impossible.
+     */
+    protected boolean sendExact(HttpMessage msg, boolean followRedirects) throws IOException {
+        if (Anonymous.isForcedUserMode()) {
+            return false;
+        }
+        if (Anonymous.hasScanUser(getParent(), msg)) {
+            Anonymous.send(this, getParent(), msg, null, followRedirects);
+        } else {
+            sendAndReceive(msg, followRedirects);
+        }
+        return true;
+    }
+
+    /** Logs one warning for each rule in each scan when forced-user mode stops a check. */
+    protected void warnForcedUserMode() {
+        if (Seen.first("forced|" + getId() + "|" + System.identityHashCode(getParent()))) {
+            LOGGER.warn(
+                    "CrimsonRules rule {} skips a check. Forced-user mode sends no exact request.",
+                    getId());
+        }
+    }
 
     protected HttpMessage doRequest(
             String method,
@@ -56,13 +82,8 @@ public abstract class AbstractCrimsonAppRule extends AbstractAppPlugin {
                 escapedPath,
                 relative);
         try {
-            if (stripAuth && Anonymous.isForcedUserMode()) {
-                // A probe that claims "no authentication" cannot be sent in this mode.
-                return null;
-            }
-            if (stripAuth && Anonymous.hasScanUser(getParent(), msg)) {
-                Anonymous.send(msg, null, followRedirects);
-            } else {
+            // In forced-user mode the probe uses the normal send path.
+            if (!stripAuth || !sendExact(msg, followRedirects)) {
                 sendAndReceive(msg, followRedirects);
             }
             return msg;

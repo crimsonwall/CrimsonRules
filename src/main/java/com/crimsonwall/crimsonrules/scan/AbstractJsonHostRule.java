@@ -18,6 +18,7 @@
 package com.crimsonwall.crimsonrules.scan;
 
 import com.crimsonwall.crimsonrules.config.CrimsonRulesConfig;
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.RuleDefinitions;
 import com.crimsonwall.crimsonrules.support.RuleDefinitions.Probe;
 import com.crimsonwall.crimsonrules.support.RuleDefinitions.RuleDef;
@@ -169,7 +170,14 @@ public abstract class AbstractJsonHostRule extends AbstractCrimsonHostRule {
             }
             // A body match means nothing when a random path gives the same match.
             if (p.bodyRegex() != null
-                    && matchesRandomPath(msg, other -> RuleSupport.matchesProbe(p, other))) {
+                    && matchesRandomPath(
+                            msg,
+                            p.controlPath(),
+                            p.controlQuery(),
+                            p.headers(),
+                            p.stripAuth(),
+                            p.followRedirects(),
+                            other -> RuleSupport.matchesProbe(p, other))) {
                 continue;
             }
             String body = Support.body(msg);
@@ -189,24 +197,25 @@ public abstract class AbstractJsonHostRule extends AbstractCrimsonHostRule {
                             ? RuleSupport.msg(messageKey() + "otherinfo")
                             : p.otherInfo();
             String name = p.name().isBlank() ? getName() : p.name();
-            newAlert()
-                    .setAlertRef(
-                            pluginId
-                                    + (p.ref().isBlank() ? "" : "/" + p.ref()))
-                    .setName(name)
-                    .setRisk(p.risk())
-                    .setConfidence(p.confidence())
-                    .setDescription(getDescription())
-                    .setSolution(getSolution())
-                    .setReference(getReference())
-                    .setCweId(getCweId())
-                    .setWascId(getWascId())
-                    .setTags(getAlertTags())
-                    .setAttack(RuleSupport.requestTarget(msg))
-                    .setEvidence(evidence)
-                    .setOtherInfo(otherInfo)
-                    .setMessage(msg)
-                    .raise();
+            Thresholds.raise(
+                    newAlert()
+                            .setAlertRef(
+                                    pluginId
+                                            + (p.ref().isBlank() ? "" : "/" + p.ref()))
+                            .setName(name)
+                            .setRisk(p.risk())
+                            .setConfidence(p.confidence())
+                            .setDescription(getDescription())
+                            .setSolution(getSolution())
+                            .setReference(getReference())
+                            .setCweId(getCweId())
+                            .setWascId(getWascId())
+                            .setTags(getAlertTags())
+                            .setAttack(RuleSupport.requestTarget(msg))
+                            .setEvidence(evidence)
+                            .setOtherInfo(otherInfo)
+                            .setMessage(msg),
+                    getAlertThreshold());
         }
     }
 

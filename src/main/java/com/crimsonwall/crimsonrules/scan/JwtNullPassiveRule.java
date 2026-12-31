@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.Seen;
 import com.crimsonwall.crimsonrules.support.JwtSupport;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
@@ -66,22 +67,23 @@ public class JwtNullPassiveRule extends PluginPassiveScanner {
             if (!none && !emptySig) continue;
             String key = msg.getRequestHeader().getURI() + "|" + token.hashCode() + "|" + (none ? "none" : "empty");
             if (!Seen.first("JwtNullPassiveRule|" + 0 + "|" + key)) continue;
-            newAlert()
-                    .setAlertRef(none ? "60605/alg-none" : "60605/empty-signature")
-                    .setName(RuleSupport.msg("crimsonrules.jwtpassive.alert.name"))
-                    .setRisk(Alert.RISK_MEDIUM)
-                    .setConfidence(Alert.CONFIDENCE_HIGH)
-                    .setDescription(Constant.messages.getString("crimsonrules.jwtpassive.desc"))
-                    .setSolution(Constant.messages.getString("crimsonrules.jwtpassive.soln"))
-                    .setReference(Constant.messages.getString("crimsonrules.jwtpassive.refs"))
-                    .setCweId(347)
-                    .setWascId(15)
-                    .setEvidence(
-                            (none ? "alg=none JWT " : "empty-signature JWT ")
-                                    + JwtSupport.redact(token))
-                    .setOtherInfo(Constant.messages.getString("crimsonrules.jwtpassive.otherinfo"))
-                    .setMessage(msg)
-                    .raise();
+            Thresholds.raise(
+                    newAlert()
+                            .setAlertRef(none ? "60605/alg-none" : "60605/empty-signature")
+                            .setName(RuleSupport.msg("crimsonrules.jwtpassive.alert.name"))
+                            .setRisk(Alert.RISK_MEDIUM)
+                            .setConfidence(Alert.CONFIDENCE_HIGH)
+                            .setDescription(Constant.messages.getString("crimsonrules.jwtpassive.desc"))
+                            .setSolution(Constant.messages.getString("crimsonrules.jwtpassive.soln"))
+                            .setReference(Constant.messages.getString("crimsonrules.jwtpassive.refs"))
+                            .setCweId(347)
+                            .setWascId(15)
+                            .setEvidence(
+                                    (none ? "alg=none JWT " : "empty-signature JWT ")
+                                            + JwtSupport.redact(token))
+                            .setOtherInfo(Constant.messages.getString("crimsonrules.jwtpassive.otherinfo"))
+                            .setMessage(msg),
+                    getAlertThreshold());
             return;
         }
     }

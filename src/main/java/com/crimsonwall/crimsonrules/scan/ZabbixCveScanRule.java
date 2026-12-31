@@ -22,4 +22,10 @@ public class ZabbixCveScanRule extends AbstractJsonHostRule {
     public ZabbixCveScanRule() {
         super(60550, "zabbix");
     }
+
+    // A finding means that the access works without authentication.
+    @Override
+    protected boolean needsAnonymous() {
+        return true;
+    }
 }

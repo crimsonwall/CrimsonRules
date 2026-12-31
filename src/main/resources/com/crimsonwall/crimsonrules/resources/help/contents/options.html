@@ -18,4 +18,8 @@ authorization for the target.</p>
 </ul>
 <p>Changes made through the API are logged. The <code>getConfig</code> view reports current values,
 <code>ruleCount</code> and <code>dataRuleCount</code>.</p>
+<h2>Forced-user mode and alert threshold</h2>
+<p>ZAP cannot send an anonymous request in forced-user mode.
+Checks that need "no authentication" are skipped, and ZAP logs one warning.</p>
+<p>At the HIGH alert threshold, alerts with LOW confidence are not raised.</p>
 </body></html>

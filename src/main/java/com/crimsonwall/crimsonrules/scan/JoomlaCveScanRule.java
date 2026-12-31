@@ -22,4 +22,10 @@ public class JoomlaCveScanRule extends AbstractJsonHostRule {
     public JoomlaCveScanRule() {
         super(60534, "joomla");
     }
+
+    // A finding means that the access works without authentication.
+    @Override
+    protected boolean needsAnonymous() {
+        return true;
+    }
 }

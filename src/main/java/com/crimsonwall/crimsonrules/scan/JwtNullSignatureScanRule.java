@@ -17,6 +17,8 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
+import com.crimsonwall.crimsonrules.support.Anonymous;
 import com.crimsonwall.crimsonrules.support.JwtSupport;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
@@ -49,6 +51,11 @@ public class JwtNullSignatureScanRule extends AbstractKeyedAppRule {
         if (base == null) {
             return;
         }
+        // The token tests need exact credentials. Forced-user mode puts the session back.
+        if (Anonymous.isForcedUserMode()) {
+            warnForcedUserMode();
+            return;
+        }
         String method = base.getRequestHeader().getMethod();
         if (!"GET".equalsIgnoreCase(method) && !"HEAD".equalsIgnoreCase(method)) {
             return;
@@ -74,7 +81,7 @@ public class JwtNullSignatureScanRule extends AbstractKeyedAppRule {
             HttpMessage unauthenticated = getNewMsg();
             replaceToken(unauthenticated, token, "");
             try {
-                sendAndReceive(unauthenticated, false);
+                sendExact(unauthenticated, false);
             } catch (Exception e) {
                 continue;
             }
@@ -99,7 +106,7 @@ public class JwtNullSignatureScanRule extends AbstractKeyedAppRule {
                 HttpMessage attack = getNewMsg();
                 replaceToken(attack, token, mutated);
                 try {
-                    sendAndReceive(attack, false);
+                    sendExact(attack, false);
                 } catch (Exception e) {
                     continue;
                 }
@@ -113,27 +120,28 @@ public class JwtNullSignatureScanRule extends AbstractKeyedAppRule {
                         || lower.contains("login");
                 if (st >= 200 && st < 300 && st == baseStatus && !authError
                         && similar(baseBody, body)) {
-                    newAlert()
-                            .setAlertRef("60574/alg-none")
-                            .setName(RuleSupport.msg(messageKey() + "alert.name"))
-                            .setRisk(Alert.RISK_HIGH)
-                            .setConfidence(Alert.CONFIDENCE_HIGH)
-                            .setDescription(getDescription())
-                            .setSolution(getSolution())
-                            .setReference(getReference())
-                            .setCweId(getCweId())
-                            .setWascId(getWascId())
-                            .setTags(getAlertTags())
-                            .setAttack("JWT alg=" + variant[0] + " signature="
-                                    + ("false".equals(variant[1]) ? "empty" : "preserved"))
-                            .setEvidence(
-                                    "Protected response accepted with unsigned token; status "
-                                            + st
-                                            + ", token "
-                                            + JwtSupport.redact(mutated))
-                            .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
-                            .setMessage(attack)
-                            .raise();
+                    Thresholds.raise(
+                            newAlert()
+                                    .setAlertRef("60574/alg-none")
+                                    .setName(RuleSupport.msg(messageKey() + "alert.name"))
+                                    .setRisk(Alert.RISK_HIGH)
+                                    .setConfidence(Alert.CONFIDENCE_HIGH)
+                                    .setDescription(getDescription())
+                                    .setSolution(getSolution())
+                                    .setReference(getReference())
+                                    .setCweId(getCweId())
+                                    .setWascId(getWascId())
+                                    .setTags(getAlertTags())
+                                    .setAttack("JWT alg=" + variant[0] + " signature="
+                                            + ("false".equals(variant[1]) ? "empty" : "preserved"))
+                                    .setEvidence(
+                                            "Protected response accepted with unsigned token; status "
+                                                    + st
+                                                    + ", token "
+                                                    + JwtSupport.redact(mutated))
+                                    .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
+                                    .setMessage(attack),
+                            getAlertThreshold());
                     return;
                 }
             }

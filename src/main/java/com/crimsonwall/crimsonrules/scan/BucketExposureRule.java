@@ -18,6 +18,7 @@
 package com.crimsonwall.crimsonrules.scan;
 
 import com.crimsonwall.crimsonrules.config.CrimsonRulesConfig;
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.util.Locale;
@@ -162,21 +163,28 @@ public class BucketExposureRule extends AbstractKeyedHostRule {
     }
 
     private void raise(String ref, String attack, HttpMessage msg, int risk) {
-        newAlert()
-                .setAlertRef(ref)
-                .setName(RuleSupport.msg(messageKey() + "alert.name"))
-                .setRisk(risk)
-                .setConfidence(Alert.CONFIDENCE_HIGH)
-                .setDescription(getDescription())
-                .setSolution(getSolution())
-                .setReference(getReference())
-                .setCweId(getCweId())
-                .setWascId(getWascId())
-                .setTags(getAlertTags())
-                .setAttack(attack)
-                .setEvidence(Support.snippetAround(Support.body(msg), "<", 80))
-                .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
-                .setMessage(msg)
-                .raise();
+        Thresholds.raise(
+                newAlert()
+                        .setAlertRef(ref)
+                        .setName(RuleSupport.msg(messageKey() + "alert.name"))
+                        .setRisk(risk)
+                        .setConfidence(Alert.CONFIDENCE_HIGH)
+                        .setDescription(getDescription())
+                        .setSolution(getSolution())
+                        .setReference(getReference())
+                        .setCweId(getCweId())
+                        .setWascId(getWascId())
+                        .setTags(getAlertTags())
+                        .setAttack(attack)
+                        .setEvidence(Support.snippetAround(Support.body(msg), "<", 80))
+                        .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
+                        .setMessage(msg),
+                getAlertThreshold());
+    }
+
+    // A finding means that the access works without authentication.
+    @Override
+    protected boolean needsAnonymous() {
+        return true;
     }
 }

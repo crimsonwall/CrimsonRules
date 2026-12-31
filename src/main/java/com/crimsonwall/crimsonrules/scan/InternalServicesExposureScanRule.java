@@ -22,4 +22,10 @@ public class InternalServicesExposureScanRule extends AbstractJsonHostRule {
     public InternalServicesExposureScanRule() {
         super(60567, "internalservices");
     }
+
+    // A finding means that the access works without authentication.
+    @Override
+    protected boolean needsAnonymous() {
+        return true;
+    }
 }

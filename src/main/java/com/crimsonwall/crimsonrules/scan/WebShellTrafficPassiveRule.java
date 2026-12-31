@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.Seen;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
@@ -121,20 +122,21 @@ public class WebShellTrafficPassiveRule extends PluginPassiveScanner {
     }
 
     private void raise(String ref, String name, String evidence, int risk, int confidence, HttpMessage msg) {
-        newAlert()
-                .setAlertRef(ref)
-                .setName(name)
-                .setRisk(risk)
-                .setConfidence(confidence)
-                .setDescription(Constant.messages.getString("crimsonrules.webshelltraffic.desc"))
-                .setSolution(Constant.messages.getString("crimsonrules.webshelltraffic.soln"))
-                .setReference(Constant.messages.getString("crimsonrules.webshelltraffic.refs"))
-                .setCweId(506)
-                .setWascId(20)
-                .setEvidence(RuleSupport.evidenceFor(msg, null, evidence))
-                .setOtherInfo(Constant.messages.getString("crimsonrules.webshelltraffic.otherinfo"))
-                .setMessage(msg)
-                .raise();
+        Thresholds.raise(
+                newAlert()
+                        .setAlertRef(ref)
+                        .setName(name)
+                        .setRisk(risk)
+                        .setConfidence(confidence)
+                        .setDescription(Constant.messages.getString("crimsonrules.webshelltraffic.desc"))
+                        .setSolution(Constant.messages.getString("crimsonrules.webshelltraffic.soln"))
+                        .setReference(Constant.messages.getString("crimsonrules.webshelltraffic.refs"))
+                        .setCweId(506)
+                        .setWascId(20)
+                        .setEvidence(RuleSupport.evidenceFor(msg, null, evidence))
+                        .setOtherInfo(Constant.messages.getString("crimsonrules.webshelltraffic.otherinfo"))
+                        .setMessage(msg),
+                getAlertThreshold());
     }
 
     @Override

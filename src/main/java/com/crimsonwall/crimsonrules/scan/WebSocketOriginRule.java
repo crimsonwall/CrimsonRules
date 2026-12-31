@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.util.Locale;
@@ -60,22 +61,23 @@ public class WebSocketOriginRule extends AbstractKeyedAppRule {
                 continue;
             }
             if (Support.status(attack) == 101) {
-                newAlert()
-                        .setAlertRef("60566/" + (origin.equals("null") ? "null-origin" : "foreign-origin"))
-                        .setName(RuleSupport.msg(messageKey() + "alert.name"))
-                        .setRisk(authenticated ? Alert.RISK_HIGH : Alert.RISK_MEDIUM)
-                        .setConfidence(Alert.CONFIDENCE_HIGH)
-                        .setDescription(getDescription())
-                        .setSolution(getSolution())
-                        .setReference(getReference())
-                        .setCweId(getCweId())
-                        .setWascId(getWascId())
-                        .setTags(getAlertTags())
-                        .setAttack("Origin: " + origin)
-                        .setEvidence("101 Switching Protocols with foreign Origin")
-                        .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
-                        .setMessage(attack)
-                        .raise();
+                Thresholds.raise(
+                        newAlert()
+                                .setAlertRef("60566/" + (origin.equals("null") ? "null-origin" : "foreign-origin"))
+                                .setName(RuleSupport.msg(messageKey() + "alert.name"))
+                                .setRisk(authenticated ? Alert.RISK_HIGH : Alert.RISK_MEDIUM)
+                                .setConfidence(Alert.CONFIDENCE_HIGH)
+                                .setDescription(getDescription())
+                                .setSolution(getSolution())
+                                .setReference(getReference())
+                                .setCweId(getCweId())
+                                .setWascId(getWascId())
+                                .setTags(getAlertTags())
+                                .setAttack("Origin: " + origin)
+                                .setEvidence("101 Switching Protocols with foreign Origin")
+                                .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
+                                .setMessage(attack),
+                        getAlertThreshold());
                 return;
             }
         }

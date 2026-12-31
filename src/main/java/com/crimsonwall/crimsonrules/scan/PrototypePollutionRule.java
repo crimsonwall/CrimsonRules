@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import org.json.JSONObject;
@@ -180,21 +181,22 @@ public class PrototypePollutionRule extends AbstractKeyedAppRule {
     }
 
     private void raise(String ref, String attack, String payload, HttpMessage msg) {
-        newAlert()
-                .setAlertRef(ref)
-                .setName(RuleSupport.msg(messageKey() + "alert.name"))
-                .setRisk(Alert.RISK_MEDIUM)
-                .setConfidence(Alert.CONFIDENCE_LOW)
-                .setDescription(getDescription())
-                .setSolution(getSolution())
-                .setReference(getReference())
-                .setCweId(getCweId())
-                .setWascId(getWascId())
-                .setTags(getAlertTags())
-                .setAttack(attack)
-                .setEvidence(Support.snippetAround(Support.body(msg), "?", 80))
-                .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
-                .setMessage(msg)
-                .raise();
+        Thresholds.raise(
+                newAlert()
+                        .setAlertRef(ref)
+                        .setName(RuleSupport.msg(messageKey() + "alert.name"))
+                        .setRisk(Alert.RISK_MEDIUM)
+                        .setConfidence(Alert.CONFIDENCE_LOW)
+                        .setDescription(getDescription())
+                        .setSolution(getSolution())
+                        .setReference(getReference())
+                        .setCweId(getCweId())
+                        .setWascId(getWascId())
+                        .setTags(getAlertTags())
+                        .setAttack(attack)
+                        .setEvidence(Support.snippetAround(Support.body(msg), "?", 80))
+                        .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
+                        .setMessage(msg),
+                getAlertThreshold());
     }
 }

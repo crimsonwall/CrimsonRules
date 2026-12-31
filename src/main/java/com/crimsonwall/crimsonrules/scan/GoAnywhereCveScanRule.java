@@ -22,4 +22,10 @@ public class GoAnywhereCveScanRule extends AbstractJsonHostRule {
     public GoAnywhereCveScanRule() {
         super(60553, "goanywhere");
     }
+
+    // A finding means that the access works without authentication.
+    @Override
+    protected boolean needsAnonymous() {
+        return true;
+    }
 }

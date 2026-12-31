@@ -22,4 +22,10 @@ public class IvantiCveScanRule extends AbstractJsonHostRule {
     public IvantiCveScanRule() {
         super(60535, "ivanti");
     }
+
+    // A finding means that the access works without authentication.
+    @Override
+    protected boolean needsAnonymous() {
+        return true;
+    }
 }

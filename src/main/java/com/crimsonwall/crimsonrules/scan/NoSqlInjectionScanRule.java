@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.NoSqlSupport;
 import com.crimsonwall.crimsonrules.support.NoSqlSupport.JsonLeaf;
 import com.crimsonwall.crimsonrules.support.NoSqlSupport.JsonMutation;
@@ -450,17 +451,18 @@ public class NoSqlInjectionScanRule extends AbstractAppPlugin {
             String evidence,
             String otherInfo,
             HttpMessage msg) {
-        newAlert()
-                .setAlertRef(alertRef)
-                .setName(Constant.messages.getString(nameKey))
-                .setRisk(risk)
-                .setConfidence(confidence)
-                .setParam(param)
-                .setAttack(attack)
-                .setEvidence(evidence)
-                .setOtherInfo(otherInfo)
-                .setMessage(msg)
-                .raise();
+        Thresholds.raise(
+                newAlert()
+                        .setAlertRef(alertRef)
+                        .setName(Constant.messages.getString(nameKey))
+                        .setRisk(risk)
+                        .setConfidence(confidence)
+                        .setParam(param)
+                        .setAttack(attack)
+                        .setEvidence(evidence)
+                        .setOtherInfo(otherInfo)
+                        .setMessage(msg),
+                getAlertThreshold());
     }
 
     private static String pathToString(JsonLeaf leaf) {

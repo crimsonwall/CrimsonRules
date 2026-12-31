@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.Support;
 import com.crimsonwall.crimsonrules.support.TransformationSupport;
 import com.crimsonwall.crimsonrules.support.TransformationSupport.Check;
@@ -142,16 +143,17 @@ public class InputTransformationScanRule extends AbstractAppParamPlugin {
             }
             if (attempt == 1) {
                 String evidence = Support.snippetAround(attackBody, expected, 80);
-                newAlert()
-                        .setAlertRef(PLUGIN_ID + "/" + check.id())
-                        .setName(Constant.messages.getString(PREFIX + "alert.name", check.name()))
-                        .setConfidence(Alert.CONFIDENCE_MEDIUM)
-                        .setParam(param)
-                        .setAttack(new String(probe.payload(), StandardCharsets.UTF_8))
-                        .setEvidence(evidence)
-                        .setOtherInfo(Constant.messages.getString(PREFIX + "otherinfo"))
-                        .setMessage(attack)
-                        .raise();
+                Thresholds.raise(
+                        newAlert()
+                                .setAlertRef(PLUGIN_ID + "/" + check.id())
+                                .setName(Constant.messages.getString(PREFIX + "alert.name", check.name()))
+                                .setConfidence(Alert.CONFIDENCE_MEDIUM)
+                                .setParam(param)
+                                .setAttack(new String(probe.payload(), StandardCharsets.UTF_8))
+                                .setEvidence(evidence)
+                                .setOtherInfo(Constant.messages.getString(PREFIX + "otherinfo"))
+                                .setMessage(attack),
+                        getAlertThreshold());
                 return true;
             }
         }

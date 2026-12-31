@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.Support;
 import com.crimsonwall.crimsonrules.support.XmlSupport;
 import java.io.IOException;
@@ -133,22 +134,23 @@ public class XmlInputHandlingScanRule extends AbstractAppPlugin {
         String bogusFingerprint = XmlSupport.fingerprint(bogus);
         if (XmlSupport.isXmlHandled(
                 baselineFingerprint, xmlFingerprint, bogusFingerprint)) {
-            newAlert()
-                    .setConfidence(Alert.CONFIDENCE_MEDIUM)
-                    .setAttack("Content-Type: application/xml")
-                    .setEvidence(
-                            Constant.messages.getString(
-                                    PREFIX + "evidence",
-                                    Support.status(xml),
-                                    Support.contentType(xml)))
-                    .setOtherInfo(
-                            Constant.messages.getString(
-                                    PREFIX + "otherinfo",
-                                    baselineFingerprint,
-                                    xmlFingerprint,
-                                    bogusFingerprint))
-                    .setMessage(xml)
-                    .raise();
+            Thresholds.raise(
+                    newAlert()
+                            .setConfidence(Alert.CONFIDENCE_MEDIUM)
+                            .setAttack("Content-Type: application/xml")
+                            .setEvidence(
+                                    Constant.messages.getString(
+                                            PREFIX + "evidence",
+                                            Support.status(xml),
+                                            Support.contentType(xml)))
+                            .setOtherInfo(
+                                    Constant.messages.getString(
+                                            PREFIX + "otherinfo",
+                                            baselineFingerprint,
+                                            xmlFingerprint,
+                                            bogusFingerprint))
+                            .setMessage(xml),
+                    getAlertThreshold());
         }
     }
 

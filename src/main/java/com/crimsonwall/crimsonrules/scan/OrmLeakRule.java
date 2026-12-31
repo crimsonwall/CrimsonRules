@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.net.URLDecoder;
@@ -95,23 +96,24 @@ public class OrmLeakRule extends AbstractKeyedAppRule {
                 }
                 if (materiallyDifferent(control, attack, probeQuery)
                         && confirmed(control, attack, probeQuery)) {
-                    newAlert()
-                            .setAlertRef("60516/lookup-differential")
-                            .setName(RuleSupport.msg(messageKey() + "alert.name"))
-                            .setParam(decoded)
-                            .setRisk(Alert.RISK_MEDIUM)
-                            .setConfidence(Alert.CONFIDENCE_LOW)
-                            .setDescription(getDescription())
-                            .setSolution(getSolution())
-                            .setReference(getReference())
-                            .setCweId(getCweId())
-                            .setWascId(getWascId())
-                            .setTags(getAlertTags())
-                            .setAttack(probeKey + "=probe")
-                            .setEvidence("response differs from neutral lookup control")
-                            .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
-                            .setMessage(attack)
-                            .raise();
+                    Thresholds.raise(
+                            newAlert()
+                                    .setAlertRef("60516/lookup-differential")
+                                    .setName(RuleSupport.msg(messageKey() + "alert.name"))
+                                    .setParam(decoded)
+                                    .setRisk(Alert.RISK_MEDIUM)
+                                    .setConfidence(Alert.CONFIDENCE_LOW)
+                                    .setDescription(getDescription())
+                                    .setSolution(getSolution())
+                                    .setReference(getReference())
+                                    .setCweId(getCweId())
+                                    .setWascId(getWascId())
+                                    .setTags(getAlertTags())
+                                    .setAttack(probeKey + "=probe")
+                                    .setEvidence("response differs from neutral lookup control")
+                                    .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
+                                    .setMessage(attack),
+                            getAlertThreshold());
                     return;
                 }
             }

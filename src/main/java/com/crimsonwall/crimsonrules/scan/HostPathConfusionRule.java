@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.HostHeaderSupport;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
@@ -79,22 +80,23 @@ public class HostPathConfusionRule extends AbstractKeyedHostRule {
             if (repeat != null
                     && !differs(attack, repeat)
                     && !Support.body(attack).contains(marker)) {
-                newAlert()
-                        .setAlertRef("60517/path-confusion")
-                        .setName(RuleSupport.msg(messageKey() + "alert.name"))
-                        .setRisk(Alert.RISK_MEDIUM)
-                        .setConfidence(Alert.CONFIDENCE_MEDIUM)
-                        .setDescription(getDescription())
-                        .setSolution(getSolution())
-                        .setReference(getReference())
-                        .setCweId(getCweId())
-                        .setWascId(getWascId())
-                        .setTags(getAlertTags())
-                        .setAttack("Host: " + hostValue)
-                        .setEvidence("baseline status=" + baseStatus + ", attack status=" + status)
-                        .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
-                        .setMessage(attack)
-                        .raise();
+                Thresholds.raise(
+                        newAlert()
+                                .setAlertRef("60517/path-confusion")
+                                .setName(RuleSupport.msg(messageKey() + "alert.name"))
+                                .setRisk(Alert.RISK_MEDIUM)
+                                .setConfidence(Alert.CONFIDENCE_MEDIUM)
+                                .setDescription(getDescription())
+                                .setSolution(getSolution())
+                                .setReference(getReference())
+                                .setCweId(getCweId())
+                                .setWascId(getWascId())
+                                .setTags(getAlertTags())
+                                .setAttack("Host: " + hostValue)
+                                .setEvidence("baseline status=" + baseStatus + ", attack status=" + status)
+                                .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
+                                .setMessage(attack),
+                        getAlertThreshold());
                 return;
             }
         }

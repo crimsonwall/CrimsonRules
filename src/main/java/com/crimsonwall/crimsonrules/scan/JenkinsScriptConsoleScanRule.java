@@ -22,4 +22,10 @@ public class JenkinsScriptConsoleScanRule extends AbstractJsonHostRule {
     public JenkinsScriptConsoleScanRule() {
         super(60559, "jenkins");
     }
+
+    // A finding means that the access works without authentication.
+    @Override
+    protected boolean needsAnonymous() {
+        return true;
+    }
 }

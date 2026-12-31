@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import org.parosproxy.paros.core.scanner.Alert;
@@ -53,22 +54,29 @@ public class LangflowCveRule extends AbstractKeyedHostRule {
         if ((st == 200 || st == 500)
                 && Support.body(msg).contains(product)
                 && !Support.body(msg).contains(x + "*" + y)) {
-            newAlert()
-                    .setAlertRef("60539/langflow-code-eval")
-                    .setName(RuleSupport.msg(messageKey() + "alert.name"))
-                    .setRisk(Alert.RISK_HIGH)
-                    .setConfidence(Alert.CONFIDENCE_HIGH)
-                    .setDescription(getDescription())
-                    .setSolution(getSolution())
-                    .setReference(getReference())
-                    .setCweId(getCweId())
-                    .setWascId(getWascId())
-                    .setTags(getAlertTags())
-                    .setAttack(body)
-                    .setEvidence(product)
-                    .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
-                    .setMessage(msg)
-                    .raise();
+            Thresholds.raise(
+                    newAlert()
+                            .setAlertRef("60539/langflow-code-eval")
+                            .setName(RuleSupport.msg(messageKey() + "alert.name"))
+                            .setRisk(Alert.RISK_HIGH)
+                            .setConfidence(Alert.CONFIDENCE_HIGH)
+                            .setDescription(getDescription())
+                            .setSolution(getSolution())
+                            .setReference(getReference())
+                            .setCweId(getCweId())
+                            .setWascId(getWascId())
+                            .setTags(getAlertTags())
+                            .setAttack(body)
+                            .setEvidence(product)
+                            .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
+                            .setMessage(msg),
+                    getAlertThreshold());
         }
+    }
+
+    // A finding means that the access works without authentication.
+    @Override
+    protected boolean needsAnonymous() {
+        return true;
     }
 }

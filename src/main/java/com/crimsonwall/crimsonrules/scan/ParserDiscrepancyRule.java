@@ -18,6 +18,7 @@
 package com.crimsonwall.crimsonrules.scan;
 
 import com.crimsonwall.crimsonrules.config.CrimsonRulesConfig;
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.util.List;
@@ -100,22 +101,23 @@ public class ParserDiscrepancyRule extends AbstractKeyedAppRule {
             if ((status != baseStatus
                             || (body.length() != baseBody.length() && !body.equals(baseBody)))
                     && isStableDifference(baseline, attack)) {
-                newAlert()
-                        .setAlertRef("60514/header-shape")
-                        .setName(RuleSupport.msg(messageKey() + "alert.name"))
-                        .setRisk(Alert.RISK_LOW)
-                        .setConfidence(Alert.CONFIDENCE_LOW)
-                        .setDescription(getDescription())
-                        .setSolution(getSolution())
-                        .setReference(getReference())
-                        .setCweId(getCweId())
-                        .setWascId(getWascId())
-                        .setTags(getAlertTags())
-                        .setAttack(variant[0] + ": " + variant[1])
-                        .setEvidence("baseline status=" + baseStatus + ", variant status=" + status)
-                        .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
-                        .setMessage(attack)
-                        .raise();
+                Thresholds.raise(
+                        newAlert()
+                                .setAlertRef("60514/header-shape")
+                                .setName(RuleSupport.msg(messageKey() + "alert.name"))
+                                .setRisk(Alert.RISK_LOW)
+                                .setConfidence(Alert.CONFIDENCE_LOW)
+                                .setDescription(getDescription())
+                                .setSolution(getSolution())
+                                .setReference(getReference())
+                                .setCweId(getCweId())
+                                .setWascId(getWascId())
+                                .setTags(getAlertTags())
+                                .setAttack(variant[0] + ": " + variant[1])
+                                .setEvidence("baseline status=" + baseStatus + ", variant status=" + status)
+                                .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
+                                .setMessage(attack),
+                        getAlertThreshold());
                 return;
             }
         }

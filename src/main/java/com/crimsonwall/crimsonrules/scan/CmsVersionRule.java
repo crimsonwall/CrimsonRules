@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.util.regex.Matcher;
@@ -71,21 +72,22 @@ public class CmsVersionRule extends AbstractKeyedHostRule {
     }
 
     private void raise(String ref, String evidence, HttpMessage msg, int confidence) {
-        newAlert()
-                .setAlertRef(ref)
-                .setName(RuleSupport.msg(messageKey() + "alert.name"))
-                .setRisk(Alert.RISK_INFO)
-                .setConfidence(confidence)
-                .setDescription(getDescription())
-                .setSolution(getSolution())
-                .setReference(getReference())
-                .setCweId(getCweId())
-                .setWascId(getWascId())
-                .setTags(getAlertTags())
-                .setAttack(RuleSupport.requestTarget(msg))
-                .setEvidence(evidence)
-                .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
-                .setMessage(msg)
-                .raise();
+        Thresholds.raise(
+                newAlert()
+                        .setAlertRef(ref)
+                        .setName(RuleSupport.msg(messageKey() + "alert.name"))
+                        .setRisk(Alert.RISK_INFO)
+                        .setConfidence(confidence)
+                        .setDescription(getDescription())
+                        .setSolution(getSolution())
+                        .setReference(getReference())
+                        .setCweId(getCweId())
+                        .setWascId(getWascId())
+                        .setTags(getAlertTags())
+                        .setAttack(RuleSupport.requestTarget(msg))
+                        .setEvidence(evidence)
+                        .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
+                        .setMessage(msg),
+                getAlertThreshold());
     }
 }

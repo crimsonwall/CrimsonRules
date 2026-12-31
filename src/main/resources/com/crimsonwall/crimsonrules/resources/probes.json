@@ -112,6 +112,7 @@
     "probes": [
       {
         "ref": "teamcity-27198",
+        "controlQuery": "",
         "name": "TeamCity Authentication Bypass (CVE-2024-27198)",
         "path": "/hax",
         "query": "jsp=/app/rest/server;.jsp",
@@ -144,7 +145,7 @@
         "status": [
           200
         ],
-        "bodyRegex": "root:.*:0:0:",
+        "bodyRegex": "(?<![A-Za-z0-9_])root:[^:\\r\\n]{0,64}:0:0:",
         "evidenceRegex": "root:[^\\r\\n]{0,80}",
         "otherInfo": "A path traversal payload for CVE-2021-41773 returned /etc/passwd content."
       },
@@ -156,7 +157,7 @@
         "status": [
           200
         ],
-        "bodyRegex": "root:.*:0:0:",
+        "bodyRegex": "(?<![A-Za-z0-9_])root:[^:\\r\\n]{0,64}:0:0:",
         "evidenceRegex": "root:[^\\r\\n]{0,80}",
         "otherInfo": "A double-encoded path traversal payload for CVE-2021-42013 returned /etc/passwd content."
       }
@@ -328,6 +329,7 @@
     "probes": [
       {
         "ref": "1709",
+        "controlPath": "/crimson-{random}.aspx",
         "name": "ConnectWise ScreenConnect Auth Bypass (CVE-2024-1709)",
         "path": "/SetupWizard.aspx/CrimsonRulesProbe",
         "status": [
@@ -378,6 +380,7 @@
     "probes": [
       {
         "ref": "0012",
+        "controlPath": "/php/crimson-{random}.php/.js.map",
         "name": "Palo Alto PAN-OS Auth Bypass (CVE-2024-0012)",
         "path": "/php/ztp_gate.php/.js.map",
         "headers": {
@@ -796,7 +799,7 @@
         "status": [
           200
         ],
-        "bodyRegex": "root:.*:0:0:",
+        "bodyRegex": "(?<![A-Za-z0-9_])root:[^:\\r\\n]{0,64}:0:0:",
         "evidenceRegex": "root:[^\\r\\n]{0,80}",
         "otherInfo": "Read-only ColdFusion wizard request returned /etc/passwd markers."
       }

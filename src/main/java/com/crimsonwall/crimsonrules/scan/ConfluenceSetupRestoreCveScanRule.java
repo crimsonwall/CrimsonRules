@@ -22,4 +22,10 @@ public class ConfluenceSetupRestoreCveScanRule extends AbstractJsonHostRule {
     public ConfluenceSetupRestoreCveScanRule() {
         super(60541, "confluencesetup");
     }
+
+    // A finding means that the access works without authentication.
+    @Override
+    protected boolean needsAnonymous() {
+        return true;
+    }
 }

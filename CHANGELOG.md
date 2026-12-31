@@ -26,6 +26,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Probe cache keys include request headers, so a WebSocket-upgrade base request cannot reuse a cached plain response and cause catch-all false positives (60519, 60527, 60533, 60558).
 - JetLeak (60508) matches the full response, so headers longer than 200 bytes do not hide the signature.
+- TeamCity (60528), ScreenConnect (60536) and PAN-OS (60538) report vulnerable servers again. Their control request no longer uses the vulnerable route.
+- Forced-user mode no longer disables most host rules. Only checks that need "no authentication" are skipped, with one warning.
+- IDOR (60568) needs two different user identities before it reports HIGH.
+- Anonymous probes keep the scan delay, the plugin ID header and the request count.
+- JWT rules (60574, 60575) send the control and the attack without the scan user. They skip forced-user mode.
+- GraphQL (60571) replays each GraphQL query and compares the `data` object. Requests with only non-session cookies get LOW risk.
+- JWT search finds tokens after `%20` or `%3A`, and tokens with long headers.
+- The budget no longer drops a hit that needs a control request.
+- The `/etc/passwd` pattern is bounded.
+- The product fingerprint control uses the site root.
+- Web Shell Active (60564) uses only PHP shell names at LOW strength.
+- A HIGH alert threshold hides alerts with LOW confidence.
 
 ## [0.1.0] - 2026-12-30
 

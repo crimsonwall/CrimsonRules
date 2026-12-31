@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.util.Map;
@@ -116,46 +117,56 @@ public class ExpressionCveRule extends AbstractKeyedHostRule {
         return msg != null
                 && Support.status(msg) == 200
                 && containsAny(msg, names)
+                // The control is at the root. A product can serve its default page for any
+                // unknown path below its own folder.
                 && !matchesRandomPath(
-                        msg, other -> Support.status(other) == 200 && containsAny(other, names));
+                        msg,
+                        "/crimson-{random}",
+                        null,
+                        null,
+                        true,
+                        false,
+                        other -> Support.status(other) == 200 && containsAny(other, names));
     }
 
     // A product name shows no vulnerability. Report it as information only.
     private void fingerprint(String ref, String cve, String product, HttpMessage msg) {
-        newAlert()
-                .setAlertRef(ref)
-                .setName(RuleSupport.msg(messageKey() + "fingerprint.name", product, cve))
-                .setRisk(Alert.RISK_INFO)
-                .setConfidence(Alert.CONFIDENCE_LOW)
-                .setDescription(getDescription())
-                .setSolution(getSolution())
-                .setReference(getReference())
-                .setCweId(getCweId())
-                .setWascId(getWascId())
-                .setTags(getAlertTags())
-                .setAttack("Product fingerprint only. No exploit payload was sent.")
-                .setEvidence(RuleSupport.evidenceFor(msg, null, product))
-                .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
-                .setMessage(msg)
-                .raise();
+        Thresholds.raise(
+                newAlert()
+                        .setAlertRef(ref)
+                        .setName(RuleSupport.msg(messageKey() + "fingerprint.name", product, cve))
+                        .setRisk(Alert.RISK_INFO)
+                        .setConfidence(Alert.CONFIDENCE_LOW)
+                        .setDescription(getDescription())
+                        .setSolution(getSolution())
+                        .setReference(getReference())
+                        .setCweId(getCweId())
+                        .setWascId(getWascId())
+                        .setTags(getAlertTags())
+                        .setAttack("Product fingerprint only. No exploit payload was sent.")
+                        .setEvidence(RuleSupport.evidenceFor(msg, null, product))
+                        .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
+                        .setMessage(msg),
+                getAlertThreshold());
     }
 
     private void raise(String ref, String cve, String attack, String product, HttpMessage msg) {
-        newAlert()
-                .setAlertRef(ref)
-                .setName(RuleSupport.msg(messageKey() + "alert.name", cve))
-                .setRisk(Alert.RISK_HIGH)
-                .setConfidence(Alert.CONFIDENCE_MEDIUM)
-                .setDescription(getDescription())
-                .setSolution(getSolution())
-                .setReference(getReference())
-                .setCweId(getCweId())
-                .setWascId(getWascId())
-                .setTags(getAlertTags())
-                .setAttack(attack)
-                .setEvidence(RuleSupport.evidenceFor(msg, null, product))
-                .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
-                .setMessage(msg)
-                .raise();
+        Thresholds.raise(
+                newAlert()
+                        .setAlertRef(ref)
+                        .setName(RuleSupport.msg(messageKey() + "alert.name", cve))
+                        .setRisk(Alert.RISK_HIGH)
+                        .setConfidence(Alert.CONFIDENCE_MEDIUM)
+                        .setDescription(getDescription())
+                        .setSolution(getSolution())
+                        .setReference(getReference())
+                        .setCweId(getCweId())
+                        .setWascId(getWascId())
+                        .setTags(getAlertTags())
+                        .setAttack(attack)
+                        .setEvidence(RuleSupport.evidenceFor(msg, null, product))
+                        .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
+                        .setMessage(msg),
+                getAlertThreshold());
     }
 }

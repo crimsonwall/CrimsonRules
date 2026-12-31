@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.util.ArrayList;
@@ -58,29 +59,33 @@ public class WebShellActiveRule extends AbstractKeyedHostRule {
         sigs.add(new Sig("60564/jspspy", "/jspspy.jsp", Pattern.compile("(?is)(JspSpy\\s+Codz|JspSpy\\s+Ver:|JspSpyPwd)"), RuleSupport.msg("crimsonrules.webshellname.jspspy")));
         sigs.add(new Sig("60564/generic", "/cmd.jsp", Pattern.compile("(?is)(Runtime\\.getRuntime\\(\\)\\.exec|ProcessBuilder).{0,200}request\\.getParameter"), RuleSupport.msg("crimsonrules.webshellname.jsp-command")));
         sigs.add(new Sig("60564/generic", "/cmd.aspx", Pattern.compile("(?is)(Request\\[|Request\\.Form).{0,200}(Process|cmd\\.exe)"), RuleSupport.msg("crimsonrules.webshellname.aspx-command")));
+        boolean low = Support.level(getAttackStrength()) == 0;
         for (Sig sig : sigs) {
             if (isStop()) return;
+            // LOW strength asks only for the common PHP shell names.
+            if (low && !sig.path().endsWith(".php")) continue;
             HttpMessage msg = get(sig.path());
             if (msg == null || Support.status(msg) != 200) continue;
             String text = Support.fullResponse(msg);
             if (isSoft404(control, msg)) continue;
             if (sig.pattern().matcher(text).find()) {
-                newAlert()
-                        .setAlertRef(sig.ref())
-                        .setName(sig.name())
-                        .setRisk(Alert.RISK_HIGH)
-                        .setConfidence(Alert.CONFIDENCE_HIGH)
-                        .setDescription(getDescription())
-                        .setSolution(getSolution())
-                        .setReference(getReference())
-                        .setCweId(getCweId())
-                        .setWascId(getWascId())
-                        .setTags(getAlertTags())
-                        .setAttack(sig.path())
-                        .setEvidence(RuleSupport.evidenceFor(msg, null, sig.name()))
-                        .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
-                        .setMessage(msg)
-                        .raise();
+                Thresholds.raise(
+                        newAlert()
+                                .setAlertRef(sig.ref())
+                                .setName(sig.name())
+                                .setRisk(Alert.RISK_HIGH)
+                                .setConfidence(Alert.CONFIDENCE_HIGH)
+                                .setDescription(getDescription())
+                                .setSolution(getSolution())
+                                .setReference(getReference())
+                                .setCweId(getCweId())
+                                .setWascId(getWascId())
+                                .setTags(getAlertTags())
+                                .setAttack(sig.path())
+                                .setEvidence(RuleSupport.evidenceFor(msg, null, sig.name()))
+                                .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
+                                .setMessage(msg),
+                        getAlertThreshold());
             }
         }
     }

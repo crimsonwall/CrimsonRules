@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.util.ArrayList;
@@ -267,21 +268,22 @@ public class KeycloakSecurityScanRule extends AbstractKeyedHostRule {
     }
 
     private void raise(String ref, String name, int risk, int confidence, String attack, HttpMessage msg) {
-        newAlert()
-                .setAlertRef(ref)
-                .setName(name)
-                .setRisk(risk)
-                .setConfidence(confidence)
-                .setDescription(getDescription())
-                .setSolution(getSolution())
-                .setReference(getReference())
-                .setCweId(getCweId())
-                .setWascId(getWascId())
-                .setTags(getAlertTags())
-                .setAttack(attack)
-                .setEvidence(RuleSupport.evidenceFor(msg, null, attack))
-                .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
-                .setMessage(msg)
-                .raise();
+        Thresholds.raise(
+                newAlert()
+                        .setAlertRef(ref)
+                        .setName(name)
+                        .setRisk(risk)
+                        .setConfidence(confidence)
+                        .setDescription(getDescription())
+                        .setSolution(getSolution())
+                        .setReference(getReference())
+                        .setCweId(getCweId())
+                        .setWascId(getWascId())
+                        .setTags(getAlertTags())
+                        .setAttack(attack)
+                        .setEvidence(RuleSupport.evidenceFor(msg, null, attack))
+                        .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
+                        .setMessage(msg),
+                getAlertThreshold());
     }
 }

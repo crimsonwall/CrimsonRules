@@ -18,6 +18,7 @@
 package com.crimsonwall.crimsonrules.scan;
 
 import com.crimsonwall.crimsonrules.config.CrimsonRulesConfig;
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import org.parosproxy.paros.core.scanner.Alert;
@@ -141,22 +142,23 @@ public class WebShellCanaryRule extends AbstractKeyedHostRule {
     }
 
     private void raise(String ref, String path, String param, String payload, HttpMessage msg) {
-        newAlert()
-                .setAlertRef(ref)
-                .setName(RuleSupport.msg(messageKey() + "alert.name"))
-                .setRisk(Alert.RISK_HIGH)
-                .setConfidence(Alert.CONFIDENCE_MEDIUM)
-                .setDescription(getDescription())
-                .setSolution(getSolution())
-                .setReference(getReference())
-                .setCweId(getCweId())
-                .setWascId(getWascId())
-                .setTags(getAlertTags())
-                .setParam(param)
-                .setAttack(path + " " + param + "=" + payload)
-                .setEvidence(RuleSupport.evidenceFor(msg, null, payload))
-                .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
-                .setMessage(msg)
-                .raise();
+        Thresholds.raise(
+                newAlert()
+                        .setAlertRef(ref)
+                        .setName(RuleSupport.msg(messageKey() + "alert.name"))
+                        .setRisk(Alert.RISK_HIGH)
+                        .setConfidence(Alert.CONFIDENCE_MEDIUM)
+                        .setDescription(getDescription())
+                        .setSolution(getSolution())
+                        .setReference(getReference())
+                        .setCweId(getCweId())
+                        .setWascId(getWascId())
+                        .setTags(getAlertTags())
+                        .setParam(param)
+                        .setAttack(path + " " + param + "=" + payload)
+                        .setEvidence(RuleSupport.evidenceFor(msg, null, payload))
+                        .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
+                        .setMessage(msg),
+                getAlertThreshold());
     }
 }

@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import org.parosproxy.paros.core.scanner.Alert;
@@ -69,23 +70,24 @@ public class MagentoStyleSmugglerRule extends AbstractKeyedParamRule {
             }
             String body = Support.body(attack);
             if (body.contains(product) && !body.contains(payload)) {
-                newAlert()
-                        .setAlertRef("60526/style-smuggler")
-                        .setName(RuleSupport.msg(messageKey() + "alert.name"))
-                        .setRisk(Alert.RISK_HIGH)
-                        .setConfidence(Alert.CONFIDENCE_MEDIUM)
-                        .setDescription(getDescription())
-                        .setSolution(getSolution())
-                        .setReference(getReference())
-                        .setCweId(getCweId())
-                        .setWascId(getWascId())
-                        .setTags(getAlertTags())
-                        .setParam(param)
-                        .setAttack(payload)
-                        .setEvidence(product)
-                        .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
-                        .setMessage(attack)
-                        .raise();
+                Thresholds.raise(
+                        newAlert()
+                                .setAlertRef("60526/style-smuggler")
+                                .setName(RuleSupport.msg(messageKey() + "alert.name"))
+                                .setRisk(Alert.RISK_HIGH)
+                                .setConfidence(Alert.CONFIDENCE_MEDIUM)
+                                .setDescription(getDescription())
+                                .setSolution(getSolution())
+                                .setReference(getReference())
+                                .setCweId(getCweId())
+                                .setWascId(getWascId())
+                                .setTags(getAlertTags())
+                                .setParam(param)
+                                .setAttack(payload)
+                                .setEvidence(product)
+                                .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
+                                .setMessage(attack),
+                        getAlertThreshold());
                 return;
             }
         }

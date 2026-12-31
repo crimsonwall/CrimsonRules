@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import org.parosproxy.paros.core.scanner.Alert;
@@ -59,22 +60,23 @@ public class PhpCgiCveRule extends AbstractKeyedHostRule {
             if (msg != null && Support.status(msg) == 200
                     && Support.body(msg).contains(product)
                     && !Support.body(msg).contains(x + "*" + y)) {
-                newAlert()
-                        .setAlertRef("60549/php-cgi-arg-injection")
-                        .setName(RuleSupport.msg(messageKey() + "alert.name"))
-                        .setRisk(Alert.RISK_HIGH)
-                        .setConfidence(Alert.CONFIDENCE_HIGH)
-                        .setDescription(getDescription())
-                        .setSolution(getSolution())
-                        .setReference(getReference())
-                        .setCweId(getCweId())
-                        .setWascId(getWascId())
-                        .setTags(getAlertTags())
-                        .setAttack("POST " + path + " (CVE-2024-4577 query)")
-                        .setEvidence(product)
-                        .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
-                        .setMessage(msg)
-                        .raise();
+                Thresholds.raise(
+                        newAlert()
+                                .setAlertRef("60549/php-cgi-arg-injection")
+                                .setName(RuleSupport.msg(messageKey() + "alert.name"))
+                                .setRisk(Alert.RISK_HIGH)
+                                .setConfidence(Alert.CONFIDENCE_HIGH)
+                                .setDescription(getDescription())
+                                .setSolution(getSolution())
+                                .setReference(getReference())
+                                .setCweId(getCweId())
+                                .setWascId(getWascId())
+                                .setTags(getAlertTags())
+                                .setAttack("POST " + path + " (CVE-2024-4577 query)")
+                                .setEvidence(product)
+                                .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
+                                .setMessage(msg),
+                        getAlertThreshold());
                 return;
             }
         }

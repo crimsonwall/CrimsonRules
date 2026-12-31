@@ -22,4 +22,10 @@ public class JolokiaExposureScanRule extends AbstractJsonHostRule {
     public JolokiaExposureScanRule() {
         super(60556, "jolokia");
     }
+
+    // A finding means that the access works without authentication.
+    @Override
+    protected boolean needsAnonymous() {
+        return true;
+    }
 }

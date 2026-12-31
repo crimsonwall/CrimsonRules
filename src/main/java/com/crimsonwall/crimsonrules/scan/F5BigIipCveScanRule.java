@@ -22,4 +22,10 @@ public class F5BigIipCveScanRule extends AbstractJsonHostRule {
     public F5BigIipCveScanRule() {
         super(60531, "f5");
     }
+
+    // A finding means that the access works without authentication.
+    @Override
+    protected boolean needsAnonymous() {
+        return true;
+    }
 }

@@ -56,7 +56,9 @@ public final class RuleDefinitions {
             String evidenceRegex,
             String otherInfo,
             int risk,
-            int confidence) {}
+            int confidence,
+            String controlPath,
+            String controlQuery) {}
 
     public record RuleDef(
             String key,
@@ -204,7 +206,12 @@ public final class RuleDefinitions {
                                         probeRisk.isBlank() ? risk : RuleSupport.risk(probeRisk),
                                         probeConfidence.isBlank()
                                                 ? confidence
-                                                : RuleSupport.confidence(probeConfidence)));
+                                                : RuleSupport.confidence(probeConfidence),
+                                        // Null means the default control of the engine.
+                                        p.has("controlPath") ? p.getString("controlPath") : null,
+                                        p.has("controlQuery")
+                                                ? p.getString("controlQuery")
+                                                : null));
                     }
                 }
                 RuleDef def = new RuleDef(

@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.util.ArrayList;
@@ -126,22 +127,23 @@ public class EditorResidualFilesRule extends AbstractKeyedHostRule {
                                             && sig.pattern()
                                                     .matcher(Support.body(other))
                                                     .find())) {
-                newAlert()
-                        .setAlertRef(sig.ref())
-                        .setName(sig.name())
-                        .setRisk(sig.risk())
-                        .setConfidence(sig.confidence())
-                        .setDescription(getDescription())
-                        .setSolution(getSolution())
-                        .setReference(getReference())
-                        .setCweId(getCweId())
-                        .setWascId(getWascId())
-                        .setTags(getAlertTags())
-                        .setAttack(sig.path())
-                        .setEvidence(RuleSupport.evidenceFor(msg, null, sig.path()))
-                        .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
-                        .setMessage(msg)
-                        .raise();
+                Thresholds.raise(
+                        newAlert()
+                                .setAlertRef(sig.ref())
+                                .setName(sig.name())
+                                .setRisk(sig.risk())
+                                .setConfidence(sig.confidence())
+                                .setDescription(getDescription())
+                                .setSolution(getSolution())
+                                .setReference(getReference())
+                                .setCweId(getCweId())
+                                .setWascId(getWascId())
+                                .setTags(getAlertTags())
+                                .setAttack(sig.path())
+                                .setEvidence(RuleSupport.evidenceFor(msg, null, sig.path()))
+                                .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
+                                .setMessage(msg),
+                        getAlertThreshold());
             }
         }
     }

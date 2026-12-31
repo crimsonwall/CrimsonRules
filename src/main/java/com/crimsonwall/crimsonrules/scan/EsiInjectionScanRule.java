@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.EsiSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.io.IOException;
@@ -119,14 +120,15 @@ public class EsiInjectionScanRule extends AbstractAppParamPlugin {
         String baselineBody = Support.body(msg);
         String attackBody = Support.body(attack);
         if (EsiSupport.isProcessed(baselineBody, attackBody, probe)) {
-            newAlert()
-                    .setConfidence(Alert.CONFIDENCE_MEDIUM)
-                    .setParam(param)
-                    .setAttack(probe.payload())
-                    .setEvidence(probe.expected())
-                    .setOtherInfo(Constant.messages.getString(PREFIX + "otherinfo"))
-                    .setMessage(attack)
-                    .raise();
+            Thresholds.raise(
+                    newAlert()
+                            .setConfidence(Alert.CONFIDENCE_MEDIUM)
+                            .setParam(param)
+                            .setAttack(probe.payload())
+                            .setEvidence(probe.expected())
+                            .setOtherInfo(Constant.messages.getString(PREFIX + "otherinfo"))
+                            .setMessage(attack),
+                    getAlertThreshold());
         }
     }
 }

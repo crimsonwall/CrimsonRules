@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.util.ArrayList;
@@ -73,23 +74,24 @@ public class JinjaSstiRule extends AbstractKeyedParamRule {
             if (body.contains(expected) && !body.contains(payload)) {
                 hits++;
                 if (hits >= 2) {
-                    newAlert()
-                            .setAlertRef("60542/" + probe[2])
-                            .setName(RuleSupport.msg(messageKey() + "alert.name"))
-                            .setRisk(Alert.RISK_HIGH)
-                            .setConfidence(Alert.CONFIDENCE_MEDIUM)
-                            .setDescription(getDescription())
-                            .setSolution(getSolution())
-                            .setReference(getReference())
-                            .setCweId(getCweId())
-                            .setWascId(getWascId())
-                            .setTags(getAlertTags())
-                            .setParam(param)
-                            .setAttack(payload)
-                            .setEvidence(expected)
-                            .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
-                            .setMessage(attack)
-                            .raise();
+                    Thresholds.raise(
+                            newAlert()
+                                    .setAlertRef("60542/" + probe[2])
+                                    .setName(RuleSupport.msg(messageKey() + "alert.name"))
+                                    .setRisk(Alert.RISK_HIGH)
+                                    .setConfidence(Alert.CONFIDENCE_MEDIUM)
+                                    .setDescription(getDescription())
+                                    .setSolution(getSolution())
+                                    .setReference(getReference())
+                                    .setCweId(getCweId())
+                                    .setWascId(getWascId())
+                                    .setTags(getAlertTags())
+                                    .setParam(param)
+                                    .setAttack(payload)
+                                    .setEvidence(expected)
+                                    .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
+                                    .setMessage(attack),
+                            getAlertThreshold());
                     return;
                 }
             }

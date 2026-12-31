@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.StrutsSupport;
 import com.crimsonwall.crimsonrules.support.StrutsSupport.ProductProbe;
 import com.crimsonwall.crimsonrules.support.Support;
@@ -126,15 +127,16 @@ public class StrutsOgnlContentTypeScanRule extends AbstractAppPlugin {
                 continue;
             }
             if (StrutsSupport.containsProduct(base, attack, probe.product())) {
-                newAlert()
-                        .setConfidence(Alert.CONFIDENCE_HIGH)
-                        .setAttack(payloads[i])
-                        .setEvidence(
-                                Support.snippetAround(
-                                        Support.headersAndStatus(attack), probe.product(), 80))
-                        .setOtherInfo(Constant.messages.getString(PREFIX + "otherinfo"))
-                        .setMessage(attack)
-                        .raise();
+                Thresholds.raise(
+                        newAlert()
+                                .setConfidence(Alert.CONFIDENCE_HIGH)
+                                .setAttack(payloads[i])
+                                .setEvidence(
+                                        Support.snippetAround(
+                                                Support.headersAndStatus(attack), probe.product(), 80))
+                                .setOtherInfo(Constant.messages.getString(PREFIX + "otherinfo"))
+                                .setMessage(attack),
+                        getAlertThreshold());
                 return;
             }
         }

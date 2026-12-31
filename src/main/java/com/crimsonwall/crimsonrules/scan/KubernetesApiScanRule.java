@@ -22,4 +22,10 @@ public class KubernetesApiScanRule extends AbstractJsonHostRule {
     public KubernetesApiScanRule() {
         super(60547, "kubernetes");
     }
+
+    // A finding means that the access works without authentication.
+    @Override
+    protected boolean needsAnonymous() {
+        return true;
+    }
 }

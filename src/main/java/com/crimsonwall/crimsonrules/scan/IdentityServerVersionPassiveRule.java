@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.util.List;
@@ -66,23 +67,24 @@ public class IdentityServerVersionPassiveRule extends PluginPassiveScanner {
             if (!m.find()) continue;
             String version = m.group(1);
             boolean identityServer4 = m.group().toLowerCase(java.util.Locale.ROOT).contains("identityserver4");
-            newAlert()
-                    .setAlertRef("60604/version-disclosure")
-                    .setName(
-                            identityServer4
-                                    ? "IdentityServer4 Version Disclosure (EOL)"
-                                    : "Duende IdentityServer Version Disclosure")
-                    .setRisk(identityServer4 ? Alert.RISK_MEDIUM : Alert.RISK_INFO)
-                    .setConfidence(Alert.CONFIDENCE_HIGH)
-                    .setDescription(Constant.messages.getString("crimsonrules.identityserver4.version.desc"))
-                    .setSolution(Constant.messages.getString("crimsonrules.identityserver4.version.soln"))
-                    .setReference(Constant.messages.getString("crimsonrules.identityserver4.version.refs"))
-                    .setCweId(1104)
-                    .setWascId(13)
-                    .setEvidence((identityServer4 ? "IdentityServer4 " : "Duende.IdentityServer ") + version)
-                    .setOtherInfo(Constant.messages.getString("crimsonrules.identityserver4.version.otherinfo"))
-                    .setMessage(msg)
-                    .raise();
+            Thresholds.raise(
+                    newAlert()
+                            .setAlertRef("60604/version-disclosure")
+                            .setName(
+                                    identityServer4
+                                            ? "IdentityServer4 Version Disclosure (EOL)"
+                                            : "Duende IdentityServer Version Disclosure")
+                            .setRisk(identityServer4 ? Alert.RISK_MEDIUM : Alert.RISK_INFO)
+                            .setConfidence(Alert.CONFIDENCE_HIGH)
+                            .setDescription(Constant.messages.getString("crimsonrules.identityserver4.version.desc"))
+                            .setSolution(Constant.messages.getString("crimsonrules.identityserver4.version.soln"))
+                            .setReference(Constant.messages.getString("crimsonrules.identityserver4.version.refs"))
+                            .setCweId(1104)
+                            .setWascId(13)
+                            .setEvidence((identityServer4 ? "IdentityServer4 " : "Duende.IdentityServer ") + version)
+                            .setOtherInfo(Constant.messages.getString("crimsonrules.identityserver4.version.otherinfo"))
+                            .setMessage(msg),
+                    getAlertThreshold());
             return;
         }
     }

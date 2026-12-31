@@ -18,6 +18,7 @@
 package com.crimsonwall.crimsonrules.scan;
 
 import com.crimsonwall.crimsonrules.config.CrimsonRulesConfig;
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.Php2ShellSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.io.IOException;
@@ -151,21 +152,22 @@ public class Php2ShellScanRule extends AbstractHostPlugin {
             return;
         }
         if (Php2ShellSupport.hasSessionProbeSignature(Support.body(attack))) {
-            newAlert()
-                    .setAlertRef(PLUGIN_ID + "/session-probe")
-                    .setName(Constant.messages.getString(PREFIX + "probe.name"))
-                    .setConfidence(Alert.CONFIDENCE_HIGH)
-                    .setAttack(
-                            "POST / with "
-                                    + Php2ShellSupport.INVALID_SESSION_COOKIE
-                                    + " and "
-                                    + Php2ShellSupport.UPLOAD_PROGRESS_FIELD)
-                    .setEvidence(
-                            Support.snippetAround(
-                                    Support.body(attack), "Failed to write session data", 100))
-                    .setOtherInfo(Constant.messages.getString(PREFIX + "probe.otherinfo"))
-                    .setMessage(attack)
-                    .raise();
+            Thresholds.raise(
+                    newAlert()
+                            .setAlertRef(PLUGIN_ID + "/session-probe")
+                            .setName(Constant.messages.getString(PREFIX + "probe.name"))
+                            .setConfidence(Alert.CONFIDENCE_HIGH)
+                            .setAttack(
+                                    "POST / with "
+                                            + Php2ShellSupport.INVALID_SESSION_COOKIE
+                                            + " and "
+                                            + Php2ShellSupport.UPLOAD_PROGRESS_FIELD)
+                            .setEvidence(
+                                    Support.snippetAround(
+                                            Support.body(attack), "Failed to write session data", 100))
+                            .setOtherInfo(Constant.messages.getString(PREFIX + "probe.otherinfo"))
+                            .setMessage(attack),
+                    getAlertThreshold());
         }
     }
 }

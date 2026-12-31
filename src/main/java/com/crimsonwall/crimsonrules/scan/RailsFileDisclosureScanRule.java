@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.RailsSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.io.IOException;
@@ -136,13 +137,14 @@ public class RailsFileDisclosureScanRule extends AbstractAppPlugin {
         if (!RailsSupport.isVerified(Support.body(control))) {
             return;
         }
-        newAlert()
-                .setConfidence(Alert.CONFIDENCE_HIGH)
-                .setAttack("Accept: " + RailsSupport.DISCLOSURE_ACCEPT)
-                .setEvidence(
-                        Support.snippetAround(Support.body(attack), "127.0.0.1", 80))
-                .setOtherInfo(Constant.messages.getString(PREFIX + "otherinfo"))
-                .setMessage(attack)
-                .raise();
+        Thresholds.raise(
+                newAlert()
+                        .setConfidence(Alert.CONFIDENCE_HIGH)
+                        .setAttack("Accept: " + RailsSupport.DISCLOSURE_ACCEPT)
+                        .setEvidence(
+                                Support.snippetAround(Support.body(attack), "127.0.0.1", 80))
+                        .setOtherInfo(Constant.messages.getString(PREFIX + "otherinfo"))
+                        .setMessage(attack),
+                getAlertThreshold());
     }
 }

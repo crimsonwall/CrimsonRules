@@ -22,4 +22,10 @@ public class FortinetCveScanRule extends AbstractJsonHostRule {
     public FortinetCveScanRule() {
         super(60540, "fortinet");
     }
+
+    // A finding means that the access works without authentication.
+    @Override
+    protected boolean needsAnonymous() {
+        return true;
+    }
 }

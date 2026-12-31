@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.util.Locale;
@@ -140,22 +141,23 @@ public class CloudMetadataSsrfRule extends AbstractKeyedParamRule {
     }
 
     private void raise(String ref, String attack, String param, HttpMessage msg, int risk, int confidence) {
-        newAlert()
-                .setAlertRef(ref)
-                .setName(RuleSupport.msg(messageKey() + "alert.name"))
-                .setRisk(risk)
-                .setConfidence(confidence)
-                .setDescription(getDescription())
-                .setSolution(getSolution())
-                .setReference(getReference())
-                .setCweId(getCweId())
-                .setWascId(getWascId())
-                .setTags(getAlertTags())
-                .setParam(param)
-                .setAttack(attack)
-                .setEvidence(Support.snippetAround(Support.body(msg), "metadata", 80))
-                .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
-                .setMessage(msg)
-                .raise();
+        Thresholds.raise(
+                newAlert()
+                        .setAlertRef(ref)
+                        .setName(RuleSupport.msg(messageKey() + "alert.name"))
+                        .setRisk(risk)
+                        .setConfidence(confidence)
+                        .setDescription(getDescription())
+                        .setSolution(getSolution())
+                        .setReference(getReference())
+                        .setCweId(getCweId())
+                        .setWascId(getWascId())
+                        .setTags(getAlertTags())
+                        .setParam(param)
+                        .setAttack(attack)
+                        .setEvidence(Support.snippetAround(Support.body(msg), "metadata", 80))
+                        .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
+                        .setMessage(msg),
+                getAlertThreshold());
     }
 }

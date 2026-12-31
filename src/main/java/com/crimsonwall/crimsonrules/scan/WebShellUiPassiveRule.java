@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.Seen;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
@@ -83,20 +84,21 @@ public class WebShellUiPassiveRule extends PluginPassiveScanner {
             if (!Seen.first("WebShellUiPassiveRule|" + 0 + "|" + key)) continue;
             int risk = executableExt ? Alert.RISK_HIGH : Alert.RISK_INFO;
             int confidence = executableExt ? Alert.CONFIDENCE_HIGH : Alert.CONFIDENCE_LOW;
-            newAlert()
-                    .setAlertRef(sig.ref())
-                    .setName(sig.name())
-                    .setRisk(risk)
-                    .setConfidence(confidence)
-                    .setDescription(Constant.messages.getString("crimsonrules.webshellui.desc"))
-                    .setSolution(Constant.messages.getString("crimsonrules.webshellui.soln"))
-                    .setReference(Constant.messages.getString("crimsonrules.webshellui.refs"))
-                    .setCweId(506)
-                    .setWascId(13)
-                    .setEvidence(sig.name())
-                    .setOtherInfo(Constant.messages.getString("crimsonrules.webshellui.otherinfo"))
-                    .setMessage(msg)
-                    .raise();
+            Thresholds.raise(
+                    newAlert()
+                            .setAlertRef(sig.ref())
+                            .setName(sig.name())
+                            .setRisk(risk)
+                            .setConfidence(confidence)
+                            .setDescription(Constant.messages.getString("crimsonrules.webshellui.desc"))
+                            .setSolution(Constant.messages.getString("crimsonrules.webshellui.soln"))
+                            .setReference(Constant.messages.getString("crimsonrules.webshellui.refs"))
+                            .setCweId(506)
+                            .setWascId(13)
+                            .setEvidence(sig.name())
+                            .setOtherInfo(Constant.messages.getString("crimsonrules.webshellui.otherinfo"))
+                            .setMessage(msg),
+                    getAlertThreshold());
         }
     }
 

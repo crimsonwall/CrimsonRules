@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.Seen;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.util.LinkedHashSet;
@@ -124,14 +125,15 @@ public class GoogleApiKeyScanRule extends AbstractAppPlugin {
                 continue;
             }
             String redacted = redact(key);
-            newAlert()
-                    .setConfidence(Alert.CONFIDENCE_HIGH)
-                    .setAttack("Google API key in response")
-                    .setEvidence(redacted)
-                    .setOtherInfo(
-                            Constant.messages.getString(PREFIX + "otherinfo", redacted))
-                    .setMessage(base)
-                    .raise();
+            Thresholds.raise(
+                    newAlert()
+                            .setConfidence(Alert.CONFIDENCE_HIGH)
+                            .setAttack("Google API key in response")
+                            .setEvidence(redacted)
+                            .setOtherInfo(
+                                    Constant.messages.getString(PREFIX + "otherinfo", redacted))
+                            .setMessage(base),
+                    getAlertThreshold());
         }
     }
 

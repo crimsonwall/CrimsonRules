@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.util.Locale;
@@ -109,41 +110,43 @@ public class IdentityServer4ScanRule extends AbstractKeyedHostRule {
             boolean pkce = json.optJSONArray("code_challenge_methods_supported") != null
                     && json.optJSONArray("code_challenge_methods_supported").toString().contains("S256");
             if (modern) {
-                newAlert()
-                        .setAlertRef("60573/identityserver-modern")
-                        .setName(RuleSupport.msg(messageKey() + "modern.name"))
-                        .setRisk(Alert.RISK_INFO)
-                        .setConfidence(Alert.CONFIDENCE_LOW)
-                        .setDescription(getDescription())
-                        .setSolution(getSolution())
-                        .setReference(getReference())
-                        .setCweId(getCweId())
-                        .setWascId(getWascId())
-                        .setTags(getAlertTags())
-                        .setAttack("OIDC discovery at " + path)
-                        .setEvidence("modern metadata: " + modernFields)
-                        .setOtherInfo(RuleSupport.msg(messageKey() + "modern.otherinfo"))
-                        .setMessage(msg)
-                        .raise();
+                Thresholds.raise(
+                        newAlert()
+                                .setAlertRef("60573/identityserver-modern")
+                                .setName(RuleSupport.msg(messageKey() + "modern.name"))
+                                .setRisk(Alert.RISK_INFO)
+                                .setConfidence(Alert.CONFIDENCE_LOW)
+                                .setDescription(getDescription())
+                                .setSolution(getSolution())
+                                .setReference(getReference())
+                                .setCweId(getCweId())
+                                .setWascId(getWascId())
+                                .setTags(getAlertTags())
+                                .setAttack("OIDC discovery at " + path)
+                                .setEvidence("modern metadata: " + modernFields)
+                                .setOtherInfo(RuleSupport.msg(messageKey() + "modern.otherinfo"))
+                                .setMessage(msg),
+                        getAlertThreshold());
             } else {
-                newAlert()
-                        .setAlertRef("60573/legacy-identityserver")
-                        .setName(RuleSupport.msg(messageKey() + "legacy.name"))
-                        .setRisk(Alert.RISK_MEDIUM)
-                        .setConfidence(Alert.CONFIDENCE_LOW)
-                        .setDescription(getDescription())
-                        .setSolution(getSolution())
-                        .setReference(getReference())
-                        .setCweId(getCweId())
-                        .setWascId(getWascId())
-                        .setTags(getAlertTags())
-                        .setAttack("OIDC discovery at " + path)
-                        .setEvidence(
-                                "IdentityServer /connect endpoints in discovery metadata; modern Duende fields absent (OpenIddict also uses /connect);  PKCE S256 advertised="
-                                        + pkce)
-                        .setOtherInfo(RuleSupport.msg(messageKey() + "legacy.otherinfo"))
-                        .setMessage(msg)
-                        .raise();
+                Thresholds.raise(
+                        newAlert()
+                                .setAlertRef("60573/legacy-identityserver")
+                                .setName(RuleSupport.msg(messageKey() + "legacy.name"))
+                                .setRisk(Alert.RISK_MEDIUM)
+                                .setConfidence(Alert.CONFIDENCE_LOW)
+                                .setDescription(getDescription())
+                                .setSolution(getSolution())
+                                .setReference(getReference())
+                                .setCweId(getCweId())
+                                .setWascId(getWascId())
+                                .setTags(getAlertTags())
+                                .setAttack("OIDC discovery at " + path)
+                                .setEvidence(
+                                        "IdentityServer /connect endpoints in discovery metadata; modern Duende fields absent (OpenIddict also uses /connect);  PKCE S256 advertised="
+                                                + pkce)
+                                .setOtherInfo(RuleSupport.msg(messageKey() + "legacy.otherinfo"))
+                                .setMessage(msg),
+                        getAlertThreshold());
             }
             return;
         }

@@ -33,8 +33,10 @@ public final class JwtSupport {
 
     private static final Pattern JWT =
             // The left boundary and the limits keep the search time linear on hostile text.
+            // A URL escape such as %20 or %3A is also a boundary.
             Pattern.compile(
-                    "(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{4,4096}+\\.[A-Za-z0-9_-]{0,16384}+"
+                    "(?:(?<![A-Za-z0-9_-])|(?<=%[0-9A-Fa-f]{2}))"
+                            + "eyJ[A-Za-z0-9_-]{4,16384}+\\.[A-Za-z0-9_-]{0,16384}+"
                             + "\\.[A-Za-z0-9_-]{0,8192}+");
 
     private JwtSupport() {}

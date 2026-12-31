@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.util.ArrayList;
@@ -95,23 +96,24 @@ public class WebShellSourcePassiveRule extends PluginPassiveScanner {
         boolean strong = (scriptExt || codeType) && hits.size() >= 2;
         boolean oneLiner = (scriptExt || codeType) && ONE_LINER.matcher(body).find();
         if (hits.isEmpty() || (!strong && !oneLiner)) return;
-        newAlert()
-                .setAlertRef(firstRef)
-                .setName(RuleSupport.msg("crimsonrules.webshellsource.alert.name"))
-                .setRisk(scriptExt ? Alert.RISK_HIGH : Alert.RISK_MEDIUM)
-                .setConfidence(
-                        oneLiner || (strong && scriptExt)
-                                ? Alert.CONFIDENCE_HIGH
-                                : Alert.CONFIDENCE_MEDIUM)
-                .setDescription(Constant.messages.getString("crimsonrules.webshellsource.desc"))
-                .setSolution(Constant.messages.getString("crimsonrules.webshellsource.soln"))
-                .setReference(Constant.messages.getString("crimsonrules.webshellsource.refs"))
-                .setCweId(506)
-                .setWascId(20)
-                .setEvidence(StringsJoin(hits))
-                .setOtherInfo(Constant.messages.getString("crimsonrules.webshellsource.otherinfo"))
-                .setMessage(msg)
-                .raise();
+        Thresholds.raise(
+                newAlert()
+                        .setAlertRef(firstRef)
+                        .setName(RuleSupport.msg("crimsonrules.webshellsource.alert.name"))
+                        .setRisk(scriptExt ? Alert.RISK_HIGH : Alert.RISK_MEDIUM)
+                        .setConfidence(
+                                oneLiner || (strong && scriptExt)
+                                        ? Alert.CONFIDENCE_HIGH
+                                        : Alert.CONFIDENCE_MEDIUM)
+                        .setDescription(Constant.messages.getString("crimsonrules.webshellsource.desc"))
+                        .setSolution(Constant.messages.getString("crimsonrules.webshellsource.soln"))
+                        .setReference(Constant.messages.getString("crimsonrules.webshellsource.refs"))
+                        .setCweId(506)
+                        .setWascId(20)
+                        .setEvidence(StringsJoin(hits))
+                        .setOtherInfo(Constant.messages.getString("crimsonrules.webshellsource.otherinfo"))
+                        .setMessage(msg),
+                getAlertThreshold());
     }
 
     private static String StringsJoin(List<String> hits) {

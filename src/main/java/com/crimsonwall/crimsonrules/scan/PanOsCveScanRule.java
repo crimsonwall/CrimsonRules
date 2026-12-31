@@ -22,4 +22,10 @@ public class PanOsCveScanRule extends AbstractJsonHostRule {
     public PanOsCveScanRule() {
         super(60538, "panos");
     }
+
+    // A finding means that the access works without authentication.
+    @Override
+    protected boolean needsAnonymous() {
+        return true;
+    }
 }

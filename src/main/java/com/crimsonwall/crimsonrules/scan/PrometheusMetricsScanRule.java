@@ -22,4 +22,10 @@ public class PrometheusMetricsScanRule extends AbstractJsonHostRule {
     public PrometheusMetricsScanRule() {
         super(60560, "prometheus");
     }
+
+    // A finding means that the access works without authentication.
+    @Override
+    protected boolean needsAnonymous() {
+        return true;
+    }
 }

@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.Support;
 import com.crimsonwall.crimsonrules.support.BlindCodeInjectionSupport;
 import com.crimsonwall.crimsonrules.support.BlindCodeInjectionSupport.Payload;
@@ -200,20 +201,21 @@ public class BlindCodeInjectionScanRule extends AbstractAppParamPlugin {
             control = confirmationControl;
         }
         if (lastAttack.message != null) {
-            newAlert()
-                    .setAlertRef(PLUGIN_ID + "/" + payload.language())
-                    .setName(Constant.messages.getString(PREFIX + "alert.name", payload.language()))
-                    .setConfidence(Alert.CONFIDENCE_MEDIUM)
-                    .setParam(param)
-                    .setAttack(attackPayload)
-                    .setEvidence(
-                            Constant.messages.getString(
-                                    PREFIX + "evidence",
-                                    lastAttack.millis,
-                                    control.millis))
-                    .setOtherInfo(Constant.messages.getString(PREFIX + "otherinfo"))
-                    .setMessage(lastAttack.message)
-                    .raise();
+            Thresholds.raise(
+                    newAlert()
+                            .setAlertRef(PLUGIN_ID + "/" + payload.language())
+                            .setName(Constant.messages.getString(PREFIX + "alert.name", payload.language()))
+                            .setConfidence(Alert.CONFIDENCE_MEDIUM)
+                            .setParam(param)
+                            .setAttack(attackPayload)
+                            .setEvidence(
+                                    Constant.messages.getString(
+                                            PREFIX + "evidence",
+                                            lastAttack.millis,
+                                            control.millis))
+                            .setOtherInfo(Constant.messages.getString(PREFIX + "otherinfo"))
+                            .setMessage(lastAttack.message),
+                    getAlertThreshold());
         }
         return true;
     }

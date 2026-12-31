@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.Seen;
 import com.crimsonwall.crimsonrules.support.HostHeaderSupport;
 import com.crimsonwall.crimsonrules.support.HostHeaderSupport.ProbePlan;
@@ -164,17 +165,18 @@ public class HostHeaderInjectionScanRule extends AbstractAppPlugin {
                 String evidence =
                         Support.snippetAround(
                                 Support.fullResponse(attack), plan.canaryHost(), 80);
-                newAlert()
-                        .setAlertRef(PLUGIN_ID + "/" + variant.alertSuffix())
-                        .setName(Constant.messages.getString(PREFIX + "name"))
-                        .setConfidence(Alert.CONFIDENCE_MEDIUM)
-                        .setAttack(plan.canaryHost())
-                        .setEvidence(evidence)
-                        .setOtherInfo(
-                                Constant.messages.getString(
-                                        PREFIX + "otherinfo", variant.header()))
-                        .setMessage(attack)
-                        .raise();
+                Thresholds.raise(
+                        newAlert()
+                                .setAlertRef(PLUGIN_ID + "/" + variant.alertSuffix())
+                                .setName(Constant.messages.getString(PREFIX + "name"))
+                                .setConfidence(Alert.CONFIDENCE_MEDIUM)
+                                .setAttack(plan.canaryHost())
+                                .setEvidence(evidence)
+                                .setOtherInfo(
+                                        Constant.messages.getString(
+                                                PREFIX + "otherinfo", variant.header()))
+                                .setMessage(attack),
+                        getAlertThreshold());
             }
             return;
         }
@@ -184,20 +186,21 @@ public class HostHeaderInjectionScanRule extends AbstractAppPlugin {
                 && HostHeaderSupport.isStatusEquivalent(base, attack)) {
             String dedupeKey = originalHost + "|arbitrary";
             if (Seen.first("HostHeaderInjectionScanRule|" + System.identityHashCode(getParent()) + "|" + dedupeKey)) {
-                newAlert()
-                        .setAlertRef(PLUGIN_ID + "/arbitrary")
-                        .setName(Constant.messages.getString(PREFIX + "arbitrary.name"))
-                        .setRisk(Alert.RISK_LOW)
-                        .setConfidence(Alert.CONFIDENCE_LOW)
-                        .setAttack(plan.canaryHost())
-                        .setEvidence(
-                                Constant.messages.getString(
-                                        PREFIX + "arbitrary.evidence",
-                                        Support.status(attack),
-                                        plan.canaryHost()))
-                        .setOtherInfo(Constant.messages.getString(PREFIX + "arbitrary.otherinfo"))
-                        .setMessage(attack)
-                        .raise();
+                Thresholds.raise(
+                        newAlert()
+                                .setAlertRef(PLUGIN_ID + "/arbitrary")
+                                .setName(Constant.messages.getString(PREFIX + "arbitrary.name"))
+                                .setRisk(Alert.RISK_LOW)
+                                .setConfidence(Alert.CONFIDENCE_LOW)
+                                .setAttack(plan.canaryHost())
+                                .setEvidence(
+                                        Constant.messages.getString(
+                                                PREFIX + "arbitrary.evidence",
+                                                Support.status(attack),
+                                                plan.canaryHost()))
+                                .setOtherInfo(Constant.messages.getString(PREFIX + "arbitrary.otherinfo"))
+                                .setMessage(attack),
+                        getAlertThreshold());
             }
         }
     }

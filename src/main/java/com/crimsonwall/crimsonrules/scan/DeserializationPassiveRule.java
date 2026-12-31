@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.Seen;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
@@ -85,20 +86,21 @@ public class DeserializationPassiveRule extends PluginPassiveScanner {
             key = evidence;
         }
         if (!Seen.first("DeserializationPassiveRule|" + 0 + "|" + key)) return;
-        newAlert()
-                .setAlertRef(matched.get(0))
-                .setName(RuleSupport.msg("crimsonrules.deserialization.alert.name"))
-                .setRisk(Alert.RISK_MEDIUM)
-                .setConfidence(Alert.CONFIDENCE_MEDIUM)
-                .setDescription(Constant.messages.getString("crimsonrules.deserialization.desc"))
-                .setSolution(Constant.messages.getString("crimsonrules.deserialization.soln"))
-                .setReference(Constant.messages.getString("crimsonrules.deserialization.refs"))
-                .setCweId(502)
-                .setWascId(20)
-                .setEvidence(evidence.replace("60603/", ""))
-                .setOtherInfo(Constant.messages.getString("crimsonrules.deserialization.otherinfo"))
-                .setMessage(msg)
-                .raise();
+        Thresholds.raise(
+                newAlert()
+                        .setAlertRef(matched.get(0))
+                        .setName(RuleSupport.msg("crimsonrules.deserialization.alert.name"))
+                        .setRisk(Alert.RISK_MEDIUM)
+                        .setConfidence(Alert.CONFIDENCE_MEDIUM)
+                        .setDescription(Constant.messages.getString("crimsonrules.deserialization.desc"))
+                        .setSolution(Constant.messages.getString("crimsonrules.deserialization.soln"))
+                        .setReference(Constant.messages.getString("crimsonrules.deserialization.refs"))
+                        .setCweId(502)
+                        .setWascId(20)
+                        .setEvidence(evidence.replace("60603/", ""))
+                        .setOtherInfo(Constant.messages.getString("crimsonrules.deserialization.otherinfo"))
+                        .setMessage(msg),
+                getAlertThreshold());
     }
 
     @Override

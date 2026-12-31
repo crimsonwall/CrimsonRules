@@ -22,4 +22,10 @@ public class TeamCityBypassScanRule extends AbstractJsonHostRule {
     public TeamCityBypassScanRule() {
         super(60528, "teamcity");
     }
+
+    // A finding means that the access works without authentication.
+    @Override
+    protected boolean needsAnonymous() {
+        return true;
+    }
 }

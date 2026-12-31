@@ -113,7 +113,7 @@ Passive rules send **no requests**; they inspect proxied request/response traffi
 
 - **60520 WordPress REST route confusion** reads the core version and sends one benign empty `{"requests":[]}` POST to `/wp-json/batch/v1`; a 200 `responses` response is a candidate signal only, not an exploit-chain proof.
 - **60525 Editor residual files** probes the scanned directory, its parent/root and up to two linked directories with common editor/backup/config names; it is not an exhaustive filesystem brute-forcer.
-- **60568 IDOR** runs numeric ±1, UUID tamper and opaque ID tamper differentials at HIGH strength only (LOW confidence), and when a ZAP context has two or more already-authenticated users it also replays the same GET with another user's session (HIGH risk/MEDIUM confidence). It never triggers logins or modifies objects.
+- **60568 IDOR** runs numeric ±1, UUID tamper and opaque ID tamper differentials at HIGH strength only (LOW confidence), and when a ZAP context has two or more already-authenticated users it also replays the same GET as each user. It reports HIGH risk/MEDIUM confidence only when two different sessions get the same private content. It never triggers logins or modifies objects.
 - **60572 Keycloak** discovers realms from the scanned path, response links/HTML or `master` (up to five candidates); realms not referenced anywhere in the scanned traffic should be scanned directly.
 - **60601 Web Shell Management Traffic** is a heuristic for repeated high-entropy POSTs to script endpoints; review flagged traffic manually before acting.
 - **60602 Web Shell Source Code Exposure** lowers risk/confidence for non-script content types to reduce documentation false positives.
@@ -181,11 +181,15 @@ Third-party bucket fetches additionally require the bucket host to be in the ZAP
 | Suspicious Input Transformation (60503) | 7 checks | 11 checks | 14 checks | 14 checks |
 | Blind Code Injection (60504) | 1 payload/language | all payloads | all + 2 confirmations | all + 2 confirmations |
 | NoSQL Injection (60511) | 1 operator, 3 leaves | 2 operators, 5 leaves | 3 operators, 10 leaves, timing (1 leaf) | 3 operators, 16 leaves, timing (2 leaves) |
-| Web Shell Active (60564) | common names | more names | all names | all names |
+| Web Shell Active (60564) | PHP shell names | all names | all names | all names |
 | Web Shell Canary (60565) | off | 2 files (when enabled) | all files (when enabled) | all files (when enabled) |
 | IDOR (60568) | off | off | numeric ±1 probe | numeric ±1 probe |
 | Cache poisoning (60518/60557) | off | off | off | isolated replay check (when enabled) |
 | API docs / Prometheus / nginx surface (60558/60560/60563) | off | on | on | on |
+
+Alert threshold: at HIGH, alerts with LOW confidence are not raised. LOW and MEDIUM raise all alerts.
+
+Forced-user mode: ZAP cannot send an anonymous request in this mode. Checks that need "no authentication" are skipped and one warning is logged. These are the authentication bypass, open API and admin surface, bucket listing, Langflow, IDOR cross-user, JWT and GraphQL access checks. All other checks run as the forced user.
 
 Timing checks use ZAP's common rule configuration (`rules.common.sleep`, default 15 seconds, fallback 5 seconds).
 

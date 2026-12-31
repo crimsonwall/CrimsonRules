@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.StrutsSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.io.IOException;
@@ -134,13 +135,14 @@ public class StrutsNamespaceOgnlScanRule extends AbstractAppPlugin {
             return;
         }
         if (Support.fullResponse(attack).contains(product)) {
-            newAlert()
-                    .setConfidence(Alert.CONFIDENCE_HIGH)
-                    .setAttack(attackPath)
-                    .setEvidence(Support.snippetAround(Support.fullResponse(attack), product, 80))
-                    .setOtherInfo(Constant.messages.getString(PREFIX + "otherinfo"))
-                    .setMessage(attack)
-                    .raise();
+            Thresholds.raise(
+                    newAlert()
+                            .setConfidence(Alert.CONFIDENCE_HIGH)
+                            .setAttack(attackPath)
+                            .setEvidence(Support.snippetAround(Support.fullResponse(attack), product, 80))
+                            .setOtherInfo(Constant.messages.getString(PREFIX + "otherinfo"))
+                            .setMessage(attack),
+                    getAlertThreshold());
         }
     }
 }

@@ -18,6 +18,7 @@
 package com.crimsonwall.crimsonrules.scan;
 
 import com.crimsonwall.crimsonrules.config.CrimsonRulesConfig;
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.util.Map;
@@ -56,22 +57,23 @@ public class CachePoisoningRule extends AbstractKeyedHostRule {
         }
         HttpMessage replay = doRequest("GET", path, "", null, null, null, true, false, false, false);
         if (replay != null && Support.body(replay).contains(canaryHost)) {
-            newAlert()
-                    .setAlertRef("60557/x-forwarded-host")
-                    .setName(RuleSupport.msg(messageKey() + "alert.name"))
-                    .setRisk(Alert.RISK_HIGH)
-                    .setConfidence(Alert.CONFIDENCE_MEDIUM)
-                    .setDescription(getDescription())
-                    .setSolution(getSolution())
-                    .setReference(getReference())
-                    .setCweId(getCweId())
-                    .setWascId(getWascId())
-                    .setTags(getAlertTags())
-                    .setAttack("X-Forwarded-Host reflected and replayed from cache on isolated path " + path)
-                    .setEvidence(canaryHost)
-                    .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
-                    .setMessage(replay)
-                    .raise();
+            Thresholds.raise(
+                    newAlert()
+                            .setAlertRef("60557/x-forwarded-host")
+                            .setName(RuleSupport.msg(messageKey() + "alert.name"))
+                            .setRisk(Alert.RISK_HIGH)
+                            .setConfidence(Alert.CONFIDENCE_MEDIUM)
+                            .setDescription(getDescription())
+                            .setSolution(getSolution())
+                            .setReference(getReference())
+                            .setCweId(getCweId())
+                            .setWascId(getWascId())
+                            .setTags(getAlertTags())
+                            .setAttack("X-Forwarded-Host reflected and replayed from cache on isolated path " + path)
+                            .setEvidence(canaryHost)
+                            .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
+                            .setMessage(replay),
+                    getAlertThreshold());
         }
     }
 }

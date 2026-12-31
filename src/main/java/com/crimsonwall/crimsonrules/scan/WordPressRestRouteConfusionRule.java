@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.util.regex.Matcher;
@@ -81,22 +82,23 @@ public class WordPressRestRouteConfusionRule extends AbstractKeyedHostRule {
         if (st != 200 || !body.contains("\"responses\"")) {
             return;
         }
-        newAlert()
-                .setAlertRef("60520/route-confusion-candidate")
-                .setName(RuleSupport.msg(messageKey() + "alert.name"))
-                .setRisk(Alert.RISK_MEDIUM)
-                .setConfidence(Alert.CONFIDENCE_LOW)
-                .setDescription(getDescription())
-                .setSolution(getSolution())
-                .setReference(getReference())
-                .setCweId(getCweId())
-                .setWascId(getWascId())
-                .setTags(getAlertTags())
-                .setAttack("WordPress REST batch empty-request probe accepted with version " + version)
-                .setEvidence("version=" + version + ", POST /wp-json/batch/v1 status=200 responses=[]")
-                .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
-                .setMessage(batch)
-                .raise();
+        Thresholds.raise(
+                newAlert()
+                        .setAlertRef("60520/route-confusion-candidate")
+                        .setName(RuleSupport.msg(messageKey() + "alert.name"))
+                        .setRisk(Alert.RISK_MEDIUM)
+                        .setConfidence(Alert.CONFIDENCE_LOW)
+                        .setDescription(getDescription())
+                        .setSolution(getSolution())
+                        .setReference(getReference())
+                        .setCweId(getCweId())
+                        .setWascId(getWascId())
+                        .setTags(getAlertTags())
+                        .setAttack("WordPress REST batch empty-request probe accepted with version " + version)
+                        .setEvidence("version=" + version + ", POST /wp-json/batch/v1 status=200 responses=[]")
+                        .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
+                        .setMessage(batch),
+                getAlertThreshold());
     }
 
     static boolean affected(String version) {

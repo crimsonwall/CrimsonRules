@@ -22,4 +22,10 @@ public class ElasticsearchExposureScanRule extends AbstractJsonHostRule {
     public ElasticsearchExposureScanRule() {
         super(60545, "elasticsearch");
     }
+
+    // A finding means that the access works without authentication.
+    @Override
+    protected boolean needsAnonymous() {
+        return true;
+    }
 }

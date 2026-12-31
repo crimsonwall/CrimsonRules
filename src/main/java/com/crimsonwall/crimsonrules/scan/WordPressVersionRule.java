@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.util.LinkedHashMap;
@@ -166,42 +167,44 @@ public class WordPressVersionRule extends AbstractKeyedHostRule {
             int conf = best >= 3 ? Alert.CONFIDENCE_HIGH : Alert.CONFIDENCE_MEDIUM;
             if (conflict) conf = Alert.CONFIDENCE_LOW;
             String evidence = "WordPress " + chosenVersion + " (" + chosenSource + ")";
-            newAlert()
-                    .setAlertRef(ref)
-                    .setName(RuleSupport.msg(messageKey() + "alert.name"))
-                    .setRisk(Alert.RISK_INFO)
-                    .setConfidence(conf)
-                    .setDescription(getDescription())
-                    .setSolution(getSolution())
-                    .setReference(getReference())
-                    .setCweId(getCweId())
-                    .setWascId(getWascId())
-                    .setTags(getAlertTags())
-                    .setAttack(chosenSource)
-                    .setEvidence(evidence)
-                    .setOtherInfo(conflict ? "Conflicting version sources observed; verify manually." : RuleSupport.msg(messageKey() + "otherinfo"))
-                    .setMessage(chosenMessage == null ? getBaseMsg() : chosenMessage)
-                    .raise();
+            Thresholds.raise(
+                    newAlert()
+                            .setAlertRef(ref)
+                            .setName(RuleSupport.msg(messageKey() + "alert.name"))
+                            .setRisk(Alert.RISK_INFO)
+                            .setConfidence(conf)
+                            .setDescription(getDescription())
+                            .setSolution(getSolution())
+                            .setReference(getReference())
+                            .setCweId(getCweId())
+                            .setWascId(getWascId())
+                            .setTags(getAlertTags())
+                            .setAttack(chosenSource)
+                            .setEvidence(evidence)
+                            .setOtherInfo(conflict ? "Conflicting version sources observed; verify manually." : RuleSupport.msg(messageKey() + "otherinfo"))
+                            .setMessage(chosenMessage == null ? getBaseMsg() : chosenMessage),
+                    getAlertThreshold());
         }
     }
 
     private void raiseComponent(String type, String ref, String evidence, String path, HttpMessage msg) {
-        newAlert()
-                .setAlertRef("60562/" + ref)
-                .setName(RuleSupport.msg(messageKey() + "component.name"))
-                .setRisk(Alert.RISK_INFO)
-                .setConfidence(Alert.CONFIDENCE_HIGH)
-                .setDescription(getDescription())
-                .setSolution(getSolution())
-                .setReference(getReference())
-                .setCweId(getCweId())
-                .setWascId(getWascId())
-                .setTags(getAlertTags())
-                .setAttack(path)
-                .setEvidence(evidence)
-                .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
-                .setMessage(msg)
-                .raise();
+        Thresholds.raise(
+                newAlert()
+                        .setAlertRef("60562/" + ref)
+                        .setName(RuleSupport.msg(messageKey() + "component.name"))
+                        .setRisk(Alert.RISK_INFO)
+                        .setConfidence(Alert.CONFIDENCE_HIGH)
+                        .setDescription(getDescription())
+                        .setSolution(getSolution())
+                        .setReference(getReference())
+                        .setCweId(getCweId())
+                        .setWascId(getWascId())
+                        .setTags(getAlertTags())
+                        .setAttack(path)
+                        .setEvidence(evidence)
+                        .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
+                        .setMessage(msg),
+                getAlertThreshold());
     }
 
     private static void find(
@@ -220,21 +223,22 @@ public class WordPressVersionRule extends AbstractKeyedHostRule {
     }
 
     private void raise(String ref, String name, String attack, HttpMessage msg, int risk, int confidence) {
-        newAlert()
-                .setAlertRef(ref)
-                .setName(name)
-                .setRisk(risk)
-                .setConfidence(confidence)
-                .setDescription(getDescription())
-                .setSolution(getSolution())
-                .setReference(getReference())
-                .setCweId(getCweId())
-                .setWascId(getWascId())
-                .setTags(getAlertTags())
-                .setAttack(attack)
-                .setEvidence(attack)
-                .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
-                .setMessage(msg)
-                .raise();
+        Thresholds.raise(
+                newAlert()
+                        .setAlertRef(ref)
+                        .setName(name)
+                        .setRisk(risk)
+                        .setConfidence(confidence)
+                        .setDescription(getDescription())
+                        .setSolution(getSolution())
+                        .setReference(getReference())
+                        .setCweId(getCweId())
+                        .setWascId(getWascId())
+                        .setTags(getAlertTags())
+                        .setAttack(attack)
+                        .setEvidence(attack)
+                        .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
+                        .setMessage(msg),
+                getAlertThreshold());
     }
 }

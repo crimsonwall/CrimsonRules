@@ -22,4 +22,10 @@ public class SpringActuatorSensitiveScanRule extends AbstractJsonHostRule {
     public SpringActuatorSensitiveScanRule() {
         super(60543, "actuator");
     }
+
+    // A finding means that the access works without authentication.
+    @Override
+    protected boolean needsAnonymous() {
+        return true;
+    }
 }

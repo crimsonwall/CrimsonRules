@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.OAuthSupport;
 import com.crimsonwall.crimsonrules.support.OAuthSupport.Discovery;
 import com.crimsonwall.crimsonrules.support.Support;
@@ -157,20 +158,21 @@ public class OAuthDiscoveryScanRule extends AbstractHostPlugin {
                 continue;
             }
             reported.add(host + "|" + path);
-            newAlert()
-                    .setConfidence(Alert.CONFIDENCE_HIGH)
-                    .setAttack(path)
-                    .setEvidence(Support.truncate(String.join(", ", discovery.endpoints()), 300))
-                    .setOtherInfo(
-                            Constant.messages.getString(
-                                    PREFIX + "otherinfo",
-                                    discovery.issuer(),
-                                    discovery.dynamicRegistration(),
-                                    discovery.implicitFlow(),
-                                    discovery.passwordGrant(),
-                                    String.join(", ", discovery.endpoints())))
-                    .setMessage(probe)
-                    .raise();
+            Thresholds.raise(
+                    newAlert()
+                            .setConfidence(Alert.CONFIDENCE_HIGH)
+                            .setAttack(path)
+                            .setEvidence(Support.truncate(String.join(", ", discovery.endpoints()), 300))
+                            .setOtherInfo(
+                                    Constant.messages.getString(
+                                            PREFIX + "otherinfo",
+                                            discovery.issuer(),
+                                            discovery.dynamicRegistration(),
+                                            discovery.implicitFlow(),
+                                            discovery.passwordGrant(),
+                                            String.join(", ", discovery.endpoints())))
+                            .setMessage(probe),
+                    getAlertThreshold());
         }
     }
 }

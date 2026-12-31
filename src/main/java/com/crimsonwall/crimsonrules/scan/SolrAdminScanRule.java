@@ -22,4 +22,10 @@ public class SolrAdminScanRule extends AbstractJsonHostRule {
     public SolrAdminScanRule() {
         super(60561, "solr");
     }
+
+    // A finding means that the access works without authentication.
+    @Override
+    protected boolean needsAnonymous() {
+        return true;
+    }
 }

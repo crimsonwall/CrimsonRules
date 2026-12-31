@@ -17,6 +17,8 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.Thresholds;
+import com.crimsonwall.crimsonrules.support.Anonymous;
 import com.crimsonwall.crimsonrules.support.JwtSupport;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
@@ -52,6 +54,11 @@ public class JwtSignatureAcceptanceScanRule extends AbstractKeyedAppRule {
         if (base == null) {
             return;
         }
+        // The token tests need exact credentials. Forced-user mode puts the session back.
+        if (Anonymous.isForcedUserMode()) {
+            warnForcedUserMode();
+            return;
+        }
         String method = base.getRequestHeader().getMethod();
         if (!"GET".equalsIgnoreCase(method) && !"HEAD".equalsIgnoreCase(method)) {
             return;
@@ -77,7 +84,7 @@ public class JwtSignatureAcceptanceScanRule extends AbstractKeyedAppRule {
             HttpMessage control = getNewMsg();
             replaceToken(control, token, "");
             try {
-                sendAndReceive(control, false);
+                sendExact(control, false);
             } catch (Exception e) {
                 continue;
             }
@@ -111,43 +118,44 @@ public class JwtSignatureAcceptanceScanRule extends AbstractKeyedAppRule {
         HttpMessage attack = getNewMsg();
         replaceToken(attack, original, replacement);
         try {
-            sendAndReceive(attack, false);
+            sendExact(attack, false);
         } catch (Exception e) {
             return;
         }
         if (!isAccepted(baseStatus, baseBody, attack)) {
             return;
         }
-        newAlert()
-                .setAlertRef(ref)
-                .setName(RuleSupport.msg(messageKey() + "alert.name"))
-                .setRisk(Alert.RISK_HIGH)
-                .setConfidence(Alert.CONFIDENCE_HIGH)
-                .setDescription(getDescription())
-                .setSolution(getSolution())
-                .setReference(getReference())
-                .setCweId(getCweId())
-                .setWascId(getWascId())
-                .setTags(getAlertTags())
-                .setAttack(
-                        label
-                                + " accepted with replacement: "
-                                + (replacement.equals(NULL_TOKEN)
-                                        ? replacement
-                                        : JwtSupport.redact(replacement)))
-                .setEvidence(
-                        "Protected response accepted with "
-                                + label
-                                + "; status "
-                                + Support.status(attack)
-                                + ", original token "
-                                + JwtSupport.redact(original)
-                                + (replacement.equals(NULL_TOKEN)
-                                        ? ""
-                                        : ", tampered token " + JwtSupport.redact(replacement)))
-                .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
-                .setMessage(attack)
-                .raise();
+        Thresholds.raise(
+                newAlert()
+                        .setAlertRef(ref)
+                        .setName(RuleSupport.msg(messageKey() + "alert.name"))
+                        .setRisk(Alert.RISK_HIGH)
+                        .setConfidence(Alert.CONFIDENCE_HIGH)
+                        .setDescription(getDescription())
+                        .setSolution(getSolution())
+                        .setReference(getReference())
+                        .setCweId(getCweId())
+                        .setWascId(getWascId())
+                        .setTags(getAlertTags())
+                        .setAttack(
+                                label
+                                        + " accepted with replacement: "
+                                        + (replacement.equals(NULL_TOKEN)
+                                                ? replacement
+                                                : JwtSupport.redact(replacement)))
+                        .setEvidence(
+                                "Protected response accepted with "
+                                        + label
+                                        + "; status "
+                                        + Support.status(attack)
+                                        + ", original token "
+                                        + JwtSupport.redact(original)
+                                        + (replacement.equals(NULL_TOKEN)
+                                                ? ""
+                                                : ", tampered token " + JwtSupport.redact(replacement)))
+                        .setOtherInfo(RuleSupport.msg(messageKey() + "otherinfo"))
+                        .setMessage(attack),
+                getAlertThreshold());
     }
 
     private static boolean isAccepted(int baseStatus, String baseBody, HttpMessage msg) {
