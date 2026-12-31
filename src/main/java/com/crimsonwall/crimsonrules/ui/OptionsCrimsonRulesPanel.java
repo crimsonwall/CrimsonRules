@@ -19,6 +19,7 @@ package com.crimsonwall.crimsonrules.ui;
 
 import com.crimsonwall.crimsonrules.config.CrimsonRulesParam;
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -27,8 +28,10 @@ import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JSpinner;
+import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
+import javax.swing.UIManager;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.parosproxy.paros.Constant;
@@ -40,6 +43,9 @@ public final class OptionsCrimsonRulesPanel extends AbstractParamPanel {
 
     private static final long serialVersionUID = 1L;
     private static final Logger LOGGER = LogManager.getLogger(OptionsCrimsonRulesPanel.class);
+
+    /** Width of a wrapped text in pixels. The page must fit in 600 pixels. */
+    private static final int WRAP_WIDTH = 480;
 
     private final JCheckBox allowIntrusive =
             new JCheckBox(Constant.messages.getString("crimsonrules.options.intrusive"));
@@ -53,7 +59,7 @@ public final class OptionsCrimsonRulesPanel extends AbstractParamPanel {
             new JCheckBox(Constant.messages.getString("crimsonrules.options.thirdpartybuckets"));
     private final JCheckBox sharedProbeCache =
             new JCheckBox(Constant.messages.getString("crimsonrules.options.sharedcache"));
-    private final JTextField bucketAllowlist = new JTextField(40);
+    private final JTextField bucketAllowlist = new JTextField(20);
     private final JSpinner maxRequestsPerHost = new JSpinner(new SpinnerNumberModel(400, 0, 5000, 50));
 
     public OptionsCrimsonRulesPanel() {
@@ -72,8 +78,7 @@ public final class OptionsCrimsonRulesPanel extends AbstractParamPanel {
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.gridwidth = 2;
-        JLabel warning = new JLabel(Constant.messages.getString("crimsonrules.options.intro"));
-        content.add(warning, gbc);
+        content.add(wrapped("crimsonrules.options.intro"), gbc);
         gbc.gridy++;
         content.add(allowIntrusive, gbc);
         gbc.gridy++;
@@ -103,20 +108,34 @@ public final class OptionsCrimsonRulesPanel extends AbstractParamPanel {
         gbc.gridwidth = 2;
         content.add(sharedProbeCache, gbc);
         gbc.gridy++;
-        JLabel footer = new JLabel(Constant.messages.getString("crimsonrules.options.footer"));
-        content.add(footer, gbc);
+        content.add(wrapped("crimsonrules.options.footer"), gbc);
 
         add(content, BorderLayout.NORTH);
     }
 
-    // ZAP gives the full option set. This returns the part for this add-on.
-    private static CrimsonRulesParam paramSet(Object obj) {
-        return ((OptionsParam) obj).getParamSet(CrimsonRulesParam.class);
+    // ZAP shows HTML as plain text in a label. So a text area wraps the long texts.
+    private static JTextArea wrapped(String key) {
+        JTextArea text = new JTextArea(Constant.messages.getString(key));
+        text.setLineWrap(true);
+        text.setWrapStyleWord(true);
+        text.setEditable(false);
+        text.setFocusable(false);
+        text.setOpaque(false);
+        text.setFont(UIManager.getFont("Label.font"));
+        // Set a width first. Then the preferred height includes all wrapped lines.
+        text.setSize(WRAP_WIDTH, Short.MAX_VALUE);
+        text.setPreferredSize(new Dimension(WRAP_WIDTH, text.getPreferredSize().height));
+        return text;
+    }
+
+    // ZAP gives the full options object to each panel.
+    private static CrimsonRulesParam paramFrom(Object options) {
+        return ((OptionsParam) options).getParamSet(CrimsonRulesParam.class);
     }
 
     @Override
     public void initParam(Object obj) {
-        CrimsonRulesParam param = paramSet(obj);
+        CrimsonRulesParam param = paramFrom(obj);
         allowIntrusive.setSelected(param.isAllowIntrusive());
         allowCachePoisoning.setSelected(param.isAllowCachePoisoning());
         allowUploadProbes.setSelected(param.isAllowUploadProbes());
@@ -134,7 +153,7 @@ public final class OptionsCrimsonRulesPanel extends AbstractParamPanel {
 
     @Override
     public void saveParam(Object obj) {
-        CrimsonRulesParam param = paramSet(obj);
+        CrimsonRulesParam param = paramFrom(obj);
         param.setAllowIntrusive(allowIntrusive.isSelected());
         param.setAllowCachePoisoning(allowCachePoisoning.isSelected());
         param.setAllowUploadProbes(allowUploadProbes.isSelected());
@@ -144,7 +163,7 @@ public final class OptionsCrimsonRulesPanel extends AbstractParamPanel {
         param.setThirdPartyBucketAllowlist(bucketAllowlist.getText());
         param.setMaxRequestsPerHost(((Number) maxRequestsPerHost.getValue()).intValue());
         LOGGER.info(
-                "CrimsonRules options saved: intrusive={}, cachePoisoning={}, uploadProbes={}, "
+                "Crimson Rules options saved: intrusive={}, cachePoisoning={}, uploadProbes={}, "
                         + "webShellCanaries={}, thirdPartyBuckets={}, sharedCache={}, allowlist={}, maxRequestsPerHost={}",
                 allowIntrusive.isSelected(),
                 allowCachePoisoning.isSelected(),

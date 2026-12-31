@@ -1,8 +1,8 @@
-# CrimsonRules
+# Crimson Rules
 
 **More active and passive scan rules for ZAP — filling gaps left by ZAP's bundled scanners and inspired by Burp's ActiveScan++.**
 
-![CrimsonRules](https://img.shields.io/badge/version-0.3.10--beta-red)
+![Crimson Rules](https://img.shields.io/badge/version-0.3.10--beta-red)
 ![ZAP](https://img.shields.io/badge/ZAP-2.17.0%2B-blue)
 ![License](https://img.shields.io/badge/license-Apache%202.0-green)
 
@@ -10,9 +10,9 @@
 
 ## Overview
 
-CrimsonRules is a beta ZAP add-on with **82 scan rules** (76 active `60501`–`60575` and `60578`, 6 passive `60600`–`60605`). It complements ZAP's release/beta/alpha rule packs with host-header and parser issues, expression-evaluation CVE families, exposure checks for cloud/container/API surfaces, web-shell detection, JWT/OIDC weaknesses and other high-signal gaps.
+Crimson Rules is a beta ZAP add-on with **84 scan rules** (78 active `60501`–`60578`, 6 passive `60600`–`60605`). It complements ZAP's release/beta/alpha rule packs with host-header and parser issues, expression-evaluation CVE families, exposure checks for cloud/container/API surfaces, web-shell detection, JWT/OIDC weaknesses and other high-signal gaps.
 
-Safe read-only rules run by default. Intrusive probes (parser discrepancy, cache poisoning, upload probes, web-shell canaries and allow-listed third-party bucket checks) are **off by default** and must be enabled in **Options → CrimsonRules** or through the API.
+Safe read-only rules run by default. Intrusive probes (parser discrepancy, cache poisoning, upload probes, web-shell canaries and allow-listed third-party bucket checks) are **off by default** and must be enabled in **Options → Crimson Rules** or through the API.
 
 ---
 
@@ -95,6 +95,8 @@ Safe read-only rules run by default. Intrusive probes (parser discrepancy, cache
 | 60573 | Legacy IdentityServer4-style OIDC Server |  |
 | 60574 | Unsigned JWT (alg:none) Accepted |  |
 | 60575 | Null JWT or Invalid JWT Signature Accepted | Read-only GET/HEAD; requires authenticated baseline, token-removed control failure, and null/tampered-signature response matching baseline |
+| 60576 | TLS Without Post-Quantum Key Exchange | HTTPS only; LOW risk, MEDIUM confidence; see rule limitations |
+| 60577 | PHP-FPM FastCGI Request Smuggling (CVE-2026-129289) | Requires `allowUploadProbes`; pipelined probe, harmless nonexistent script only; see rule limitations |
 | 60578 | Microsoft IIS ASP.NET Forms Authentication Bypass (CVE-2026-105519) | Read-only GETs only; control `/web.config` vs crafted path; reports machineKey presence as a boolean only and redacts all configuration values |
 
 ## Included passive scan rules
@@ -112,6 +114,8 @@ Passive rules send **no requests**; they inspect proxied request/response traffi
 
 ### Rule limitations
 
+- **60577 PHP-FPM FastCGI request smuggling** runs once per host on the path of the scanned URL. It sends a raw HTTP/1.1 connection through the ZAP proxy settings (direct, or HTTP CONNECT; SOCKS is skipped with a log warning). A malformed multipart POST leaves a forged FastCGI request at byte 5120; a pipelined GET follows on the same connection. The forged request names only a random nonexistent `.php` path and carries no `PHP_VALUE`, `PHP_ADMIN_VALUE`, `allow_url_include` or `auto_prepend_file`, so it cannot execute PHP code; the alert needs PHP-FPM's `404 File not found.` answer to arrive for the follow-up GET. A well-formed multipart control with the same bytes must leave the follow-up answer unchanged. It needs an nginx front end with `fastcgi_keep_conn on` and an upstream `keepalive` pool, and an application path that opens `php://input` without draining it. Up to six poisoned pairs are sent because nginx may close the idle upstream connection before the follow-up request takes it. Other front ends that use a different FastCGI request id, Apache/HAProxy/LSAPI, paths that do not open `php://input`, and endpoints that do not answer a GET are not covered. TLS certificates are not checked. The probes do not show in the History tab.
+- **60576 Post-quantum TLS** sends its own ClientHello, once per host and port. It offers only ML-KEM groups and no key share. A server that has one of them answers with HelloRetryRequest. An alert needs a fatal handshake_failure, protocol_version or insufficient_security alert, or a TLS 1.2 or older answer. It also needs a TLS answer to a control hello. A timeout, reset or damaged answer gives no alert, so a server that closes the connection without an alert is not reported. The probe uses the ZAP HTTP proxy with `CONNECT` (no or Basic authentication). It is skipped with a log warning when ZAP uses a SOCKS proxy. The probes do not show in the History tab. ZAP network rate limits and client certificates do not apply to them. The result describes the system that ends TLS (CDN, load balancer or intercepting proxy). The rule does not test certificates or signatures. A missing group is not a breach of a current NIST requirement.
 - **60520 WordPress REST route confusion** reads the core version and sends one benign empty `{"requests":[]}` POST to `/wp-json/batch/v1`; a 200 `responses` response is a candidate signal only, not an exploit-chain proof.
 - **60525 Editor residual files** probes the scanned directory, its parent/root and up to two linked directories with common editor/backup/config names; it is not an exhaustive filesystem brute-forcer.
 - **60568 IDOR** runs numeric ±1, UUID tamper and opaque ID tamper differentials at HIGH strength only (LOW confidence), and when a ZAP context has two or more already-authenticated users it also replays the same GET as each user. It reports HIGH risk/MEDIUM confidence only when two different sessions get the same private content. It never triggers logins or modifies objects.
@@ -127,7 +131,7 @@ Passive rules send **no requests**; they inspect proxied request/response traffi
 1. Download the `.zap` from the [releases page](https://github.com/crimsonwall/CrimsonRules/releases) (or build it below).
 2. In ZAP, load it via **File > Load Add-on File...** (or **Tools > Manage Add-ons**, then **Load Add-on from File**).
 3. Select the `.zap` file.
-4. Optionally open **Tools → Options → CrimsonRules** and review the opt-in switches.
+4. Optionally open **Tools → Options → Crimson Rules** and review the opt-in switches.
 
 ---
 
@@ -156,7 +160,7 @@ Useful commands:
 ## Usage
 
 1. Install the add-on.
-2. Open **Tools → Options → CrimsonRules** and enable only the intrusive probes authorized for the target. Defaults are safe.
+2. Open **Tools → Options → Crimson Rules** and enable only the intrusive probes authorized for the target. Defaults are safe.
 3. Run an active scan as usual, or select individual rules in **Scan Policy**.
 4. Each rule can be enabled/disabled, given an attack strength and alert threshold independently.
 
@@ -166,7 +170,7 @@ Useful commands:
 | --- | --- | --- |
 | `allowIntrusive` | `false` | Enables parser-discrepancy probes (60514) |
 | `allowCachePoisoning` | `false` | Enables isolated cache-poisoning probes (60518, 60557) at INSANE |
-| `allowUploadProbes` | `false` | Enables PHP2Shell session-upload probe (60512) and Confluence setup upload probe (60541) |
+| `allowUploadProbes` | `false` | Enables PHP2Shell session-upload probe (60512), PHP-FPM request-smuggling probe (60577) and Confluence setup upload probe (60541) |
 | `allowWebShellCanaries` | `false` | Enables safe echo/eval web-shell canaries (60565) |
 | `allowThirdPartyBuckets` | `false` | Enables read-only third-party bucket checks (60524) |
 | `thirdPartyBucketAllowlist` | *(empty)* | Comma-separated hostnames allowed for third-party bucket checks |
@@ -207,7 +211,7 @@ Alerts use stable sub-reference IDs such as `60501/host`, `60503/unicode-bitwise
 
 ## Options panel
 
-**Tools → Options → CrimsonRules** provides checkboxes for all six opt-in switches plus the third-party bucket host allow-list, with explanatory labels and a reminder that intrusive probes require authorization. The panel uses the same `CrimsonRulesParam` as the API and config file, and changes are logged.
+**Tools → Options → Crimson Rules** provides checkboxes for all six opt-in switches plus the third-party bucket host allow-list, with explanatory labels and a reminder that intrusive probes require authorization. The panel uses the same `CrimsonRulesParam` as the API and config file, and changes are logged.
 
 ---
 
@@ -239,7 +243,7 @@ Alerts use stable sub-reference IDs such as `60501/host`, `60503/unicode-bitwise
 
 ## Overlap with built-in ZAP rules
 
-| Area | Built-in ZAP / bundled add-on | CrimsonRules position |
+| Area | Built-in ZAP / bundled add-on | Crimson Rules position |
 | --- | --- | --- |
 | LDAP Injection | Alpha **40015** | Not duplicated; broader built-in rule recommended |
 | Suspicious input transformation | Alpha script **100044** | Java rule with 4 extra checks and strength gating; enable only one |

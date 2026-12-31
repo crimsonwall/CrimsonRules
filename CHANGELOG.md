@@ -9,9 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Active scan rule **60578 — Microsoft IIS ASP.NET Forms Authentication Bypass (CVE-2026-105519)**: safe, read-only detection using a direct `/web.config` control GET and the crafted path-equivalence GET with literal backslashes. It raises a HIGH alert only when the crafted response returns recognizable `web.config` content that the control did not. It reports machineKey presence as a boolean only, redacts all configuration values from the alert and scan records, and never sends a ViewState/RCE payload.
+- Rule 60577 reports PHP-FPM FastCGI request smuggling through an unread request body (CVE-2026-129289) behind `allowUploadProbes`. It uses a harmless forged request for a nonexistent script and a pipelined follow-up request; see the README for limitations.
+- Rule 60576 reports HTTPS servers that accept no post-quantum (ML-KEM) key exchange group (LOW risk, MEDIUM confidence).
+
+### Changed
+
+- The add-on display name now reads "Crimson Rules" (a space after "Crimson") everywhere it is shown: menus, tabs, dialogs, help and the options title.
 
 ### Fixed
-- The options page loads, and the ZAP Options **OK** button works. Both failed with a `ClassCastException`.
+
+- The CrimsonRules options page loads again and the Options OK button works.
+- Long texts on the options page wrap, so the page is at most 600 pixels wide.
 - Forced-user mode also skips the Openfire, WebLogic, Arcadyan, ForgeRock, H2 console, API documentation, Axis, GraphQL introspection, Vite and Keycloak Admin REST checks.
 - GraphQL (60571) needs at least one non-empty value in `data`. CSRF cookies are not session cookies. A session cookie without a credential header gives MEDIUM risk.
 - JetLeak (60508) reads only the status line and the response headers. It also reads the body of a 400 reply. A normal page that quotes the signature raises no alert.

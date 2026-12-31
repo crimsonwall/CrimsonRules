@@ -66,7 +66,7 @@ public class IisFormsAuthBypassScanRule extends AbstractKeyedHostRule {
         if (Anonymous.isForcedUserMode()) {
             if (Seen.first("forced|" + getId() + "|" + System.identityHashCode(getParent()))) {
                 LOGGER.warn(
-                        "CrimsonRules rule {} is skipped. Forced-user mode sends no anonymous"
+                        "Crimson Rules rule {} is skipped. Forced-user mode sends no anonymous"
                                 + " request.",
                         getId());
             }

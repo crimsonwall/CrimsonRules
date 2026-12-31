@@ -50,7 +50,7 @@ public abstract class AbstractJsonHostRule extends AbstractCrimsonHostRule {
         this.def = RuleDefinitions.get(key);
         if ((this.def == null || this.def.probes().isEmpty()) && WARNED.add(key)) {
             LOGGER.warn(
-                    "CrimsonRules data-driven rule {} has no loaded probe definition; it will not run",
+                    "Crimson Rules data-driven rule {} has no loaded probe definition; it will not run",
                     key);
         }
     }

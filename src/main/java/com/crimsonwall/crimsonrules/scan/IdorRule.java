@@ -128,7 +128,7 @@ public class IdorRule extends AbstractKeyedParamRule {
         if (Anonymous.isForcedUserMode()) {
             if (Seen.first("forced|" + PLUGIN + "|" + System.identityHashCode(getParent()))) {
                 LOGGER.warn(
-                        "CrimsonRules IDOR skips the cross-user check. Forced-user mode is on.");
+                        "Crimson Rules IDOR skips the cross-user check. Forced-user mode is on.");
             }
             return false;
         }

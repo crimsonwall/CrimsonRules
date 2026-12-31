@@ -199,7 +199,7 @@ public class KeycloakSecurityScanRule extends AbstractKeyedHostRule {
             // Log one warning for each scan.
             if (Seen.first("forced|" + getId() + "|" + System.identityHashCode(getParent()))) {
                 LOGGER.warn(
-                        "CrimsonRules Keycloak skips the Admin REST check. Forced-user mode is on.");
+                        "Crimson Rules Keycloak skips the Admin REST check. Forced-user mode is on.");
             }
             return false;
         }

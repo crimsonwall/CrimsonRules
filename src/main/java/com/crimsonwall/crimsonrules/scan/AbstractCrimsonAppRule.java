@@ -52,7 +52,7 @@ public abstract class AbstractCrimsonAppRule extends AbstractAppPlugin {
     protected void warnForcedUserMode() {
         if (Seen.first("forced|" + getId() + "|" + System.identityHashCode(getParent()))) {
             LOGGER.warn(
-                    "CrimsonRules rule {} skips a check. Forced-user mode sends no exact request.",
+                    "Crimson Rules rule {} skips a check. Forced-user mode sends no exact request.",
                     getId());
         }
     }

@@ -108,7 +108,7 @@ public final class RuleDefinitions {
                 RuleDefinitions.class.getResourceAsStream(
                         "/com/crimsonwall/crimsonrules/resources/probes.json")) {
             if (in == null) {
-                LOGGER.warn("CrimsonRules probes.json is missing; data-driven rules disabled");
+                LOGGER.warn("Crimson Rules probes.json is missing; data-driven rules disabled");
                 return;
             }
             String json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
@@ -116,7 +116,7 @@ public final class RuleDefinitions {
             schemaVersion = root.optInt("schemaVersion", 0);
             if (schemaVersion != SCHEMA_VERSION) {
                 LOGGER.warn(
-                        "CrimsonRules probes.json schemaVersion={} (expected {})",
+                        "Crimson Rules probes.json schemaVersion={} (expected {})",
                         schemaVersion,
                         SCHEMA_VERSION);
             }
@@ -126,12 +126,12 @@ public final class RuleDefinitions {
                 }
                 JSONObject obj = root.optJSONObject(id);
                 if (obj == null) {
-                    LOGGER.warn("CrimsonRules probes.json rule {} is not an object; skipped", id);
+                    LOGGER.warn("Crimson Rules probes.json rule {} is not an object; skipped", id);
                     continue;
                 }
                 String key = obj.optString("key", "");
                 if (key.isBlank()) {
-                    LOGGER.warn("CrimsonRules probes.json rule {} has no key; skipped", id);
+                    LOGGER.warn("Crimson Rules probes.json rule {} has no key; skipped", id);
                     continue;
                 }
                 int risk = RuleSupport.risk(obj.optString("risk", "medium"));
@@ -149,7 +149,7 @@ public final class RuleDefinitions {
                 List<Probe> probes = new ArrayList<>();
                 JSONArray probeArr = obj.optJSONArray("probes");
                 if (probeArr == null || probeArr.isEmpty()) {
-                    LOGGER.warn("CrimsonRules probes.json rule {} has no probes", id);
+                    LOGGER.warn("Crimson Rules probes.json rule {} has no probes", id);
                 }
                 if (probeArr != null) {
                     for (int i = 0; i < probeArr.length(); i++) {
@@ -176,7 +176,7 @@ public final class RuleDefinitions {
                         String probeConfidence = p.optString("confidence", "");
                         if (p.optString("path", "").isBlank()
                                 && p.optString("method", "GET").isBlank()) {
-                            LOGGER.warn("CrimsonRules probes.json {} probe {} has no path", id, i);
+                            LOGGER.warn("Crimson Rules probes.json {} probe {} has no path", id, i);
                         }
                         probes.add(
                                 new Probe(
@@ -231,7 +231,7 @@ public final class RuleDefinitions {
             }
         } catch (Exception e) {
             LOGGER.error(
-                    "CrimsonRules failed to load probes.json; data-driven rules disabled: {}",
+                    "Crimson Rules failed to load probes.json; data-driven rules disabled: {}",
                     e.getMessage());
         }
     }
@@ -243,7 +243,7 @@ public final class RuleDefinitions {
         try {
             return Pattern.compile(raw, Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
         } catch (Exception e) {
-            LOGGER.warn("CrimsonRules probes.json has invalid regex [{}]: {}", raw, e.getMessage());
+            LOGGER.warn("Crimson Rules probes.json has invalid regex [{}]: {}", raw, e.getMessage());
             return null;
         }
     }

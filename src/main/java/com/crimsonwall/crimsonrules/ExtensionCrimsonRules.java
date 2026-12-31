@@ -89,7 +89,7 @@ public final class ExtensionCrimsonRules extends ExtensionAdaptor {
                     public void sessionModeChanged(Mode mode) {}
                 });
         LOGGER.info(
-                "CrimsonRules hooked successfully with {} active/passive scan rules",
+                "Crimson Rules hooked successfully with {} active/passive scan rules",
                 RuleCatalog.RULES.size());
     }
 

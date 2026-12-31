@@ -10,7 +10,7 @@ plugins {
 description = "Additional high-signal active scan rules for ZAP, filling gaps left by the built-in Active Scanner and inspired by Burp's ActiveScan++."
 
 zapAddOn {
-    addOnName.set("CrimsonRules")
+    addOnName.set("Crimson Rules")
     addOnStatus.set(AddOnStatus.BETA)
 
     manifest {
@@ -100,6 +100,8 @@ zapAddOn {
             register("com.crimsonwall.crimsonrules.scan.IdentityServer4ScanRule")
             register("com.crimsonwall.crimsonrules.scan.JwtNullSignatureScanRule")
             register("com.crimsonwall.crimsonrules.scan.JwtSignatureAcceptanceScanRule")
+            register("com.crimsonwall.crimsonrules.scan.PostQuantumTlsRule")
+            register("com.crimsonwall.crimsonrules.scan.PhpFpmSmuggleRule")
             register("com.crimsonwall.crimsonrules.scan.IisFormsAuthBypassScanRule")
         }
         pscanrules {

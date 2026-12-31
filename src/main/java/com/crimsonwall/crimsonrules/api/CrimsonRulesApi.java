@@ -207,7 +207,7 @@ public final class CrimsonRulesApi extends ApiImplementor {
                     p.getMaxRequestsPerHost() + " -> " + maxRequests);
             p.setMaxRequestsPerHost(maxRequests);
         }
-        LOGGER.info("CrimsonRules configuration updated via API: {}", changed);
+        LOGGER.info("Crimson Rules configuration updated via API: {}", changed);
         return handleApiView("getConfig", params);
     }
 

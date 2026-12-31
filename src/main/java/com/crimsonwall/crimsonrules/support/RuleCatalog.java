@@ -402,6 +402,16 @@ public final class RuleCatalog {
                             "jwtinvalid",
                             "active"),
                     new RuleInfo(
+                            60576,
+                            "com.crimsonwall.crimsonrules.scan.PostQuantumTlsRule",
+                            "pqctls",
+                            "active"),
+                    new RuleInfo(
+                            60577,
+                            "com.crimsonwall.crimsonrules.scan.PhpFpmSmuggleRule",
+                            "phpfpmsmuggle",
+                            "active"),
+                    new RuleInfo(
                             60578,
                             "com.crimsonwall.crimsonrules.scan.IisFormsAuthBypassScanRule",
                             "iisforms",

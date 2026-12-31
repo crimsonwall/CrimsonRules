@@ -1,10 +1,10 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
 <html>
 <head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>CrimsonRules Rule Families</title></head>
+<title>Crimson Rules Rule Families</title></head>
 <body>
 <h1>Rule Families</h1>
-<p>CrimsonRules ships 76 active rules and 6 passive rules.
+<p>Crimson Rules ships 78 active rules and 6 passive rules.
 Rule IDs are stable and can be used in scan policies and alert filters.</p>
 <h2>Active scan rules</h2>
 <table border="1" cellpadding="4" cellspacing="0">
@@ -84,6 +84,8 @@ Rule IDs are stable and can be used in scan policies and alert filters.</p>
 <tr><td>60573</td><td>Legacy IdentityServer4-style OIDC Server</td></tr>
 <tr><td>60574</td><td>Unsigned JWT (alg:none) Accepted</td></tr>
 <tr><td>60575</td><td>Null JWT or Invalid JWT Signature Accepted</td></tr>
+<tr><td>60576</td><td>TLS Without Post-Quantum Key Exchange</td></tr>
+<tr><td>60577</td><td>PHP-FPM FastCGI Request Smuggling (CVE-2026-129289)</td></tr>
 <tr><td>60578</td><td>Microsoft IIS ASP.NET Forms Authentication Bypass (CVE-2026-105519)</td></tr>
 </table>
 <h2>Passive scan rules</h2>
@@ -98,4 +100,18 @@ Rule IDs are stable and can be used in scan policies and alert filters.</p>
 </table>
 <p>See the project README for opt-in requirements, attack-strength behaviour, API usage and
 overlap notes with built-in ZAP rules.</p>
+<h2>TLS Without Post-Quantum Key Exchange (60576)</h2>
+<p>This rule checks each HTTPS host and port one time. It sends a TLS 1.3 ClientHello that offers only ML-KEM groups and no key share.
+The risk is LOW and the confidence is MEDIUM.
+The rule needs a clear refusal of this hello. It also needs a TLS answer to a second, usual hello.
+A timeout, reset or damaged answer gives no alert.</p>
+<p>The alert means that the site is not yet ready. It does not mean that the site breaks a current NIST requirement.</p>
+<p>The check uses the ZAP HTTP proxy with CONNECT. It is skipped with a log warning when ZAP uses a SOCKS proxy.
+It supports no proxy authentication other than Basic.
+The probes do not show in the History tab. ZAP network rate limits and client certificates do not apply to them.
+The result describes the system that ends the TLS connection. The rule does not test certificates or signatures.</p>
+<h2>PHP-FPM FastCGI Request Smuggling (60577)</h2>
+<p>This rule needs the <code>allowUploadProbes</code> switch. It runs once per host on the path of the scanned URL and sends its own HTTP/1.1 requests on one raw connection, direct or through the ZAP HTTP proxy with CONNECT. A SOCKS proxy is skipped with a log warning.</p>
+<p>A malformed multipart POST leaves a FastCGI request at byte 5120 of the body and a GET follows on the same connection. The forged request only names a random path that does not exist and carries no <code>PHP_ADMIN_VALUE</code>, <code>PHP_VALUE</code>, <code>allow_url_include</code> or <code>auto_prepend_file</code>, so no PHP code is executed. The alert needs the follow-up GET to receive PHP-FPM's 404 "File not found." answer. A well-formed multipart control with the same bytes must leave the follow-up answer unchanged.</p>
+<p>It needs an nginx front end with <code>fastcgi_keep_conn on</code> and an upstream <code>keepalive</code> pool, and an application path that opens <code>php://input</code> without reading it. Up to six poisoned pairs are tried because nginx may close the idle upstream connection before the follow-up request takes it. Other front ends, paths that do not open <code>php://input</code>, endpoints that do not answer a GET, and TLS certificates are not covered. The probes do not show in the History tab.</p>
 </body></html>

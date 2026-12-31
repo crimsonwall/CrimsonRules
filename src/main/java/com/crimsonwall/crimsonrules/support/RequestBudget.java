@@ -54,7 +54,7 @@ public final class RequestBudget {
             // Keep one extra count, so that the warning is logged one time only.
             if (current == max + 1) {
                 LOGGER.warn(
-                        "CrimsonRules request budget of {} reached for {}. Probes are skipped.",
+                        "Crimson Rules request budget of {} reached for {}. Probes are skipped.",
                         max,
                         host);
             } else {

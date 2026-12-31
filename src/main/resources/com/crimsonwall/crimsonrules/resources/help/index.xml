@@ -3,7 +3,7 @@
   PUBLIC "-//Sun Microsystems Inc.//DTD JavaHelp Index Version 1.0//EN"
          "http://java.sun.com/products/javahelp/index_1_0.dtd">
 <index version="1.0">
-  <indexitem text="CrimsonRules" target="crimsonrules.introduction"/>
-  <indexitem text="CrimsonRules options" target="crimsonrules.options"/>
-  <indexitem text="CrimsonRules rules" target="crimsonrules.rules"/>
+  <indexitem text="Crimson Rules" target="crimsonrules.introduction"/>
+  <indexitem text="Crimson Rules options" target="crimsonrules.options"/>
+  <indexitem text="Crimson Rules rules" target="crimsonrules.rules"/>
 </index>

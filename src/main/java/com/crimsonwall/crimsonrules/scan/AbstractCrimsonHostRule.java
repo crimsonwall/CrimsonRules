@@ -103,7 +103,7 @@ public abstract class AbstractCrimsonHostRule extends AbstractHostPlugin {
             // Log one warning for each rule in each scan.
             if (Seen.first("forced|" + getId() + "|" + System.identityHashCode(getParent()))) {
                 LOGGER.warn(
-                        "CrimsonRules rule {} is skipped. Forced-user mode sends no anonymous"
+                        "Crimson Rules rule {} is skipped. Forced-user mode sends no anonymous"
                                 + " request.",
                         getId());
             }
