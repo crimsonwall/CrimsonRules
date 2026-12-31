@@ -22,4 +22,10 @@ public class ArcadyanCveScanRule extends AbstractJsonHostRule {
     public ArcadyanCveScanRule() {
         super(60555, "arcadyan");
     }
+
+    // A finding means that the access works without authentication.
+    @Override
+    protected boolean needsAnonymous() {
+        return true;
+    }
 }

@@ -22,4 +22,10 @@ public class ApiDocsExposureScanRule extends AbstractJsonHostRule {
     public ApiDocsExposureScanRule() {
         super(60558, "apidocs");
     }
+
+    // A finding means that the access works without authentication.
+    @Override
+    protected boolean needsAnonymous() {
+        return true;
+    }
 }

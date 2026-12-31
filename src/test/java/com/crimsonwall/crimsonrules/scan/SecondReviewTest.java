@@ -173,7 +173,7 @@ class SecondReviewTest {
     }
 
     // A rule that sends to a fake server through the real request path.
-    private static class FakeServerRule extends ViteDevServerScanRule {
+    private static class FakeServerRule extends NginxSurfaceScanRule {
         private final Function<HttpMessage, String> server;
         int sent;
 
@@ -343,7 +343,8 @@ class SecondReviewTest {
     void graphQlReplayFindsDataAndRatesTheCredential() {
         runGraphQl("JSESSIONID=CW-1");
         assertEquals(1, alerts.size());
-        assertEquals(Alert.RISK_HIGH, alerts.get(0).getRisk());
+        // A visitor can also get a session cookie. So a cookie alone is not HIGH.
+        assertEquals(Alert.RISK_MEDIUM, alerts.get(0).getRisk());
         alerts.clear();
         Seen.clear();
         runGraphQl("crimson_theme=dark");

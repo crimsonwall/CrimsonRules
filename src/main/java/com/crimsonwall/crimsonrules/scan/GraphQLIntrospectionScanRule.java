@@ -22,4 +22,10 @@ public class GraphQLIntrospectionScanRule extends AbstractJsonHostRule {
     public GraphQLIntrospectionScanRule() {
         super(60548, "graphql");
     }
+
+    // A finding means that the access works without authentication.
+    @Override
+    protected boolean needsAnonymous() {
+        return true;
+    }
 }

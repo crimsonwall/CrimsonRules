@@ -22,4 +22,10 @@ public class ApacheAxisExposureScanRule extends AbstractJsonHostRule {
     public ApacheAxisExposureScanRule() {
         super(60527, "axis");
     }
+
+    // A finding means that the access works without authentication.
+    @Override
+    protected boolean needsAnonymous() {
+        return true;
+    }
 }

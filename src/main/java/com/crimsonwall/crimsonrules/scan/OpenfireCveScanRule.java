@@ -22,4 +22,10 @@ public class OpenfireCveScanRule extends AbstractJsonHostRule {
     public OpenfireCveScanRule() {
         super(60551, "openfire");
     }
+
+    // A finding means that the access works without authentication.
+    @Override
+    protected boolean needsAnonymous() {
+        return true;
+    }
 }

@@ -33,7 +33,6 @@ import org.apache.logging.log4j.Logger;
 import org.parosproxy.paros.control.Control;
 import org.parosproxy.paros.core.scanner.Alert;
 import org.parosproxy.paros.core.scanner.Category;
-import org.parosproxy.paros.network.HttpHeader;
 import org.parosproxy.paros.network.HttpMessage;
 import org.zaproxy.zap.extension.users.ExtensionUserManagement;
 import org.zaproxy.zap.users.User;
@@ -225,17 +224,20 @@ public class IdorRule extends AbstractKeyedParamRule {
     // A copy of the base message without credential headers.
     private HttpMessage withoutCredentials() {
         HttpMessage msg = getNewMsg();
-        msg.getRequestHeader().setHeader(HttpHeader.AUTHORIZATION, null);
-        msg.getRequestHeader().setHeader(HttpHeader.COOKIE, null);
-        msg.getRequestHeader().setHeader("Proxy-Authorization", null);
+        RuleSupport.removeCredentials(msg);
         return msg;
     }
 
     // The credentials that went out. Some sessions are not visible in the headers.
     private static String identityOf(User user, HttpMessage sent) {
-        String credentials =
-                header(sent, HttpHeader.AUTHORIZATION) + "\n" + header(sent, HttpHeader.COOKIE);
-        return credentials.isBlank() ? "user:" + user.getId() : credentials;
+        // Some sessions use an API key or token header, so read each credential header.
+        StringBuilder credentials = new StringBuilder();
+        for (String name : RuleSupport.CREDENTIAL_HEADERS) {
+            credentials.append(header(sent, name)).append('\n');
+        }
+        return credentials.toString().isBlank()
+                ? "user:" + user.getId()
+                : credentials.toString();
     }
 
     // Compares the words of two pages. The length alone says nothing about the content.

@@ -18,7 +18,9 @@
 package com.crimsonwall.crimsonrules.scan;
 
 import com.crimsonwall.crimsonrules.support.Thresholds;
+import com.crimsonwall.crimsonrules.support.Anonymous;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
+import com.crimsonwall.crimsonrules.support.Seen;
 import com.crimsonwall.crimsonrules.support.Support;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -28,6 +30,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.parosproxy.paros.core.scanner.Alert;
@@ -39,6 +43,8 @@ import org.parosproxy.paros.network.HttpMessage;
  * configuration checks. Read-only; no credentials, account creation or mutations.
  */
 public class KeycloakSecurityScanRule extends AbstractKeyedHostRule {
+
+    private static final Logger LOGGER = LogManager.getLogger(KeycloakSecurityScanRule.class);
 
     private static final Pattern REALM_REFERENCE =
             Pattern.compile("(?i)/realms/([A-Za-z0-9_.-]+)(?:/|\b)");
@@ -188,6 +194,15 @@ public class KeycloakSecurityScanRule extends AbstractKeyedHostRule {
     }
 
     private boolean checkAdminRest(String path) {
+        // The finding says "without authentication". Forced-user mode cannot show that.
+        if (Anonymous.isForcedUserMode()) {
+            // Log one warning for each scan.
+            if (Seen.first("forced|" + getId() + "|" + System.identityHashCode(getParent()))) {
+                LOGGER.warn(
+                        "CrimsonRules Keycloak skips the Admin REST check. Forced-user mode is on.");
+            }
+            return false;
+        }
         HttpMessage msg = doRequest("GET", path, "", null, null, null, true, false, false, false);
         if (msg == null || Support.status(msg) != 200) {
             return false;

@@ -22,4 +22,10 @@ public class WebLogicCveScanRule extends AbstractJsonHostRule {
     public WebLogicCveScanRule() {
         super(60533, "weblogic");
     }
+
+    // A finding means that the access works without authentication.
+    @Override
+    protected boolean needsAnonymous() {
+        return true;
+    }
 }

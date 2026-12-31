@@ -189,7 +189,11 @@ Third-party bucket fetches additionally require the bucket host to be in the ZAP
 
 Alert threshold: at HIGH, alerts with LOW confidence are not raised. LOW and MEDIUM raise all alerts.
 
-Forced-user mode: ZAP cannot send an anonymous request in this mode. Checks that need "no authentication" are skipped and one warning is logged. These are the authentication bypass, open API and admin surface, bucket listing, Langflow, IDOR cross-user, JWT and GraphQL access checks. All other checks run as the forced user.
+Forced-user mode: ZAP cannot send an anonymous request in this mode. Checks that need "no authentication" are skipped and one warning is logged. These are the authentication bypass, open API and admin surface, bucket listing, Langflow, IDOR cross-user, JWT and GraphQL access checks. They include the H2 console, API documentation, Apache Axis, Vite dev server, GraphQL introspection, Arcadyan router and Keycloak Admin REST checks. All other checks run as the forced user.
+
+Anonymous requests remove the `Authorization`, `Cookie`, `Proxy-Authorization`, `X-API-Key` and `X-Auth-Token` headers.
+
+GraphQL data check (60571): the anonymous answer must hold the same data as the original. Null values, empty text and empty lists are not data. The risk is HIGH for a credential header, MEDIUM for a session cookie and LOW for other cookies. CSRF cookies are not session cookies.
 
 Timing checks use ZAP's common rule configuration (`rules.common.sleep`, default 15 seconds, fallback 5 seconds).
 

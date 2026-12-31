@@ -21,5 +21,11 @@ authorization for the target.</p>
 <h2>Forced-user mode and alert threshold</h2>
 <p>ZAP cannot send an anonymous request in forced-user mode.
 Checks that need "no authentication" are skipped, and ZAP logs one warning.</p>
+<p>Anonymous requests remove the Authorization, Cookie, Proxy-Authorization, X-API-Key and
+X-Auth-Token headers.</p>
+<h2>GraphQL data check (60571)</h2>
+<p>The anonymous answer must hold the same data as the original answer. Null values, empty text
+and empty lists are not data. The risk is HIGH for a credential header, MEDIUM for a session
+cookie and LOW for other cookies. CSRF cookies are not session cookies.</p>
 <p>At the HIGH alert threshold, alerts with LOW confidence are not raised.</p>
 </body></html>

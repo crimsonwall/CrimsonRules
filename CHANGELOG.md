@@ -24,8 +24,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- Forced-user mode also skips the Openfire, WebLogic, Arcadyan, ForgeRock, H2 console, API documentation, Axis, GraphQL introspection, Vite and Keycloak Admin REST checks.
+- GraphQL (60571) needs at least one non-empty value in `data`. CSRF cookies are not session cookies. A session cookie without a credential header gives MEDIUM risk.
+- JetLeak (60508) reads only the status line and the response headers. It also reads the body of a 400 reply. A normal page that quotes the signature raises no alert.
+- Anonymous probes and the IDOR checks also remove `X-API-Key` and `X-Auth-Token`.
 - Probe cache keys include request headers, so a WebSocket-upgrade base request cannot reuse a cached plain response and cause catch-all false positives (60519, 60527, 60533, 60558).
-- JetLeak (60508) matches the full response, so headers longer than 200 bytes do not hide the signature.
+- JetLeak (60508) has no length limit, so headers longer than 200 bytes do not hide the signature.
 - TeamCity (60528), ScreenConnect (60536) and PAN-OS (60538) report vulnerable servers again. Their control request no longer uses the vulnerable route.
 - Forced-user mode no longer disables most host rules. Only checks that need "no authentication" are skipped, with one warning.
 - IDOR (60568) needs two different user identities before it reports HIGH.

@@ -32,6 +32,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.parosproxy.paros.core.scanner.Alert;
@@ -57,9 +58,12 @@ public class GraphQLAccessReflectionRule extends AbstractKeyedAppRule {
                 "OWASP_2025_A06");
     }
 
-    /** Cookie and header names that usually carry a login session. */
+    /** Cookie names that usually carry a login session. */
     private static final Pattern SESSION_NAME =
             Pattern.compile("(?i)sess|sid|auth|token|jwt|login|remember|identity");
+
+    /** Cookie names for CSRF protection. A visitor without a login also gets these cookies. */
+    private static final Pattern CSRF_NAME = Pattern.compile("(?i)csrf|xsrf");
 
     // ZAP calls this for each message. The host checks run one time for each path of a host.
     @Override
@@ -180,8 +184,9 @@ public class GraphQLAccessReflectionRule extends AbstractKeyedAppRule {
         } else {
             return;
         }
-        boolean session = hasSessionCredential(base);
-        if (!session && base.getRequestHeader().getHeader(HttpHeader.COOKIE) == null) {
+        boolean header = hasCredentialHeader(base);
+        boolean sessionCookie = hasSessionCookie(base);
+        if (!header && base.getRequestHeader().getHeader(HttpHeader.COOKIE) == null) {
             return;
         }
         JSONObject expected = data(base);
@@ -193,16 +198,7 @@ public class GraphQLAccessReflectionRule extends AbstractKeyedAppRule {
             return;
         }
         HttpMessage replay = getNewMsg();
-        for (String name :
-                new String[] {
-                    HttpHeader.AUTHORIZATION,
-                    HttpHeader.COOKIE,
-                    "Proxy-Authorization",
-                    "X-API-Key",
-                    "X-Auth-Token"
-                }) {
-            replay.getRequestHeader().setHeader(name, null);
-        }
+        RuleSupport.removeCredentials(replay);
         if (!withinBudget()) {
             return;
         }
@@ -217,11 +213,18 @@ public class GraphQLAccessReflectionRule extends AbstractKeyedAppRule {
         if (actual == null || !expected.similar(actual)) {
             return;
         }
-        // Only cookies that are not session cookies: the data can be public.
+        // A visitor can also get a session cookie. So a cookie alone gives MEDIUM risk.
+        // Other cookies show no login. The data can be public, so the risk is LOW.
+        int risk = Alert.RISK_LOW;
+        if (header) {
+            risk = Alert.RISK_HIGH;
+        } else if (sessionCookie) {
+            risk = Alert.RISK_MEDIUM;
+        }
         raiseAccess(
                 "data",
-                session ? Alert.RISK_HIGH : Alert.RISK_LOW,
-                session ? Alert.CONFIDENCE_MEDIUM : Alert.CONFIDENCE_LOW,
+                risk,
+                risk == Alert.RISK_LOW ? Alert.CONFIDENCE_LOW : Alert.CONFIDENCE_MEDIUM,
                 path,
                 replay);
     }
@@ -273,14 +276,39 @@ public class GraphQLAccessReflectionRule extends AbstractKeyedAppRule {
         return !URLDecoder.decode(urlQuery, StandardCharsets.UTF_8).contains("mutation");
     }
 
-    private static boolean hasSessionCredential(HttpMessage msg) {
-        for (String name : new String[] {HttpHeader.AUTHORIZATION, "X-API-Key", "X-Auth-Token"}) {
-            if (msg.getRequestHeader().getHeader(name) != null) {
-                return true;
-            }
-        }
+    // True when a header other than the cookie header carries an application credential.
+    private static boolean hasCredentialHeader(HttpMessage msg) {
+        return RuleSupport.CREDENTIAL_HEADERS.stream()
+                // The proxy credential does not log in to the application.
+                .filter(n -> !HttpHeader.COOKIE.equals(n) && !"Proxy-Authorization".equals(n))
+                .anyMatch(n -> msg.getRequestHeader().getHeader(n) != null);
+    }
+
+    // True when a cookie name looks like a login session. CSRF cookies do not count.
+    private static boolean hasSessionCookie(HttpMessage msg) {
         return msg.getRequestHeader().getCookieParams().stream()
-                .anyMatch(c -> SESSION_NAME.matcher(c.getName()).find());
+                .map(c -> c.getName())
+                .anyMatch(
+                        n -> SESSION_NAME.matcher(n).find() && !CSRF_NAME.matcher(n).find());
+    }
+
+    // True when the value holds data. Null, empty text and empty lists are not data.
+    private static boolean hasLeafValue(Object value) {
+        if (value instanceof JSONObject object) {
+            // The type name is not data of the user.
+            return object.keySet().stream()
+                    .anyMatch(k -> !"__typename".equals(k) && hasLeafValue(object.opt(k)));
+        }
+        if (value instanceof JSONArray array) {
+            for (int i = 0; i < array.length(); i++) {
+                if (hasLeafValue(array.opt(i))) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        // The numbers zero and false are data.
+        return value != null && !JSONObject.NULL.equals(value) && !"".equals(value);
     }
 
     // The "data" object of a good answer. Ignores request ids and timestamps next to it.
@@ -294,10 +322,7 @@ public class GraphQLAccessReflectionRule extends AbstractKeyedAppRule {
             if (answer.has("errors") || data == null) {
                 return null;
             }
-            boolean hasValue =
-                    data.keySet().stream()
-                            .anyMatch(k -> !"__typename".equals(k) && !data.isNull(k));
-            return hasValue ? data : null;
+            return hasLeafValue(data) ? data : null;
         } catch (JSONException e) {
             return null;
         }

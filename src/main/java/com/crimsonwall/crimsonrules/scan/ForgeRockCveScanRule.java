@@ -22,4 +22,10 @@ public class ForgeRockCveScanRule extends AbstractJsonHostRule {
     public ForgeRockCveScanRule() {
         super(60554, "forgerock");
     }
+
+    // A finding means that the access works without authentication.
+    @Override
+    protected boolean needsAnonymous() {
+        return true;
+    }
 }

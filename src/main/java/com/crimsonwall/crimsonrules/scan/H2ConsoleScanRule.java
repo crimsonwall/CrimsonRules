@@ -22,4 +22,10 @@ public class H2ConsoleScanRule extends AbstractJsonHostRule {
     public H2ConsoleScanRule() {
         super(60544, "h2console");
     }
+
+    // A finding means that the access works without authentication.
+    @Override
+    protected boolean needsAnonymous() {
+        return true;
+    }
 }

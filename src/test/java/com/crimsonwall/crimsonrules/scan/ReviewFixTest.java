@@ -157,8 +157,8 @@ class ReviewFixTest {
         for (int i = 0; i < 12; i++) {
             msg.getResponseHeader().setHeader("X-Crimson-Padding-" + i, "padding-value");
         }
-        msg.getResponseBody()
-                .setBody("400 Illegal character 0x0 in state CW <<< CW-jetleak");
+        msg.getResponseHeader()
+                .setHeader("X-Crimson-Error", "400 Illegal character 0x0 in state CW <<< CW-jet");
         assertTrue(JetLeakSupport.isVulnerableResponse(msg));
         assertTrue(JetLeakSupport.evidence(msg).contains("<<<"));
     }

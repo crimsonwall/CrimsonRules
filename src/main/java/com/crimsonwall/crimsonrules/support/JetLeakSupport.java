@@ -36,8 +36,18 @@ public final class JetLeakSupport {
                 && response.contains("<<<");
     }
 
+    // Jetty puts the signature in the status line.
+    // A front end can move the text to the body, so also read the body of a 400 reply.
+    // A normal page can quote the text. So do not read the body for other status codes.
     public static boolean isVulnerableResponse(HttpMessage msg) {
-        return isVulnerableResponse(Support.fullResponse(msg));
+        return isVulnerableResponse(searchText(msg));
+    }
+
+    // Returns the part of the reply that can hold the signature.
+    private static String searchText(HttpMessage msg) {
+        return Support.status(msg) == 400
+                ? Support.fullResponse(msg)
+                : Support.headersAndStatus(msg);
     }
 
     public static String prefix(HttpMessage msg) {
@@ -46,7 +56,6 @@ public final class JetLeakSupport {
     }
 
     public static String evidence(HttpMessage msg) {
-        return Support.snippetAround(
-                Support.fullResponse(msg), "400 Illegal character 0x0 in state", 80);
+        return Support.snippetAround(searchText(msg), "400 Illegal character 0x0 in state", 80);
     }
 }

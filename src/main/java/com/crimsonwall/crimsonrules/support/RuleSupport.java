@@ -18,6 +18,7 @@
 package com.crimsonwall.crimsonrules.support;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -29,6 +30,22 @@ import org.parosproxy.paros.network.HttpMessage;
 public final class RuleSupport {
 
     private RuleSupport() {}
+
+    /** Request headers that carry a credential. All anonymous requests remove these headers. */
+    public static final List<String> CREDENTIAL_HEADERS =
+            List.of(
+                    HttpHeader.AUTHORIZATION,
+                    HttpHeader.COOKIE,
+                    "Proxy-Authorization",
+                    "X-API-Key",
+                    "X-Auth-Token");
+
+    /** Removes all credential headers from the request. */
+    public static void removeCredentials(HttpMessage msg) {
+        for (String name : CREDENTIAL_HEADERS) {
+            msg.getRequestHeader().setHeader(name, null);
+        }
+    }
 
     public static String msg(String key) {
         if (Constant.messages == null) {
@@ -150,9 +167,7 @@ public final class RuleSupport {
             msg.getRequestHeader().setMethod(method.toUpperCase(java.util.Locale.ROOT));
         }
         if (stripAuth) {
-            msg.getRequestHeader().setHeader(HttpHeader.AUTHORIZATION, null);
-            msg.getRequestHeader().setHeader(HttpHeader.COOKIE, null);
-            msg.getRequestHeader().setHeader("Proxy-Authorization", null);
+            removeCredentials(msg);
         }
         if (headers != null) {
             for (Map.Entry<String, String> e : headers.entrySet()) {

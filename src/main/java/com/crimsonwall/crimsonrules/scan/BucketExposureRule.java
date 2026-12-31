@@ -142,9 +142,7 @@ public class BucketExposureRule extends AbstractKeyedHostRule {
                 return null;
             }
             HttpMessage msg = new HttpMessage(uri);
-            msg.getRequestHeader().setHeader(org.parosproxy.paros.network.HttpHeader.AUTHORIZATION, null);
-            msg.getRequestHeader().setHeader(org.parosproxy.paros.network.HttpHeader.COOKIE, null);
-            msg.getRequestHeader().setHeader("Proxy-Authorization", null);
+            RuleSupport.removeCredentials(msg);
             sendAndReceive(msg, false);
             return msg;
         } catch (Exception e) {
