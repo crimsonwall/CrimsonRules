@@ -18,7 +18,6 @@
 package com.crimsonwall.crimsonrules.scan;
 
 import com.crimsonwall.crimsonrules.support.JetLeakSupport;
-import com.crimsonwall.crimsonrules.support.Support;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -115,12 +114,11 @@ public class JetLeakScanRule extends AbstractAppPlugin {
                     e.getMessage());
             return;
         }
-        String prefix = JetLeakSupport.prefix(attack);
-        if (JetLeakSupport.isVulnerableResponse(prefix)) {
+        if (JetLeakSupport.isVulnerableResponse(attack)) {
             newAlert()
                     .setConfidence(Alert.CONFIDENCE_MEDIUM)
                     .setAttack("Referer: x\\x00y")
-                    .setEvidence(Support.truncate(prefix, 160))
+                    .setEvidence(JetLeakSupport.evidence(attack))
                     .setOtherInfo(Constant.messages.getString(PREFIX + "otherinfo"))
                     .setMessage(attack)
                     .raise();

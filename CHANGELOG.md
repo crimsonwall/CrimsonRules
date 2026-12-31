@@ -23,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Probe cache keys include request headers, so a WebSocket-upgrade base request cannot reuse a cached plain response and cause catch-all false positives (60519, 60527, 60533, 60558).
+- JetLeak (60508) matches the full response, so headers longer than 200 bytes do not hide the signature.
+
 ## [0.1.0] - 2026-12-30
 
 ### Added

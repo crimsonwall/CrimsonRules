@@ -28,16 +28,25 @@ public final class JetLeakSupport {
 
     private JetLeakSupport() {}
 
-    public static boolean isVulnerableResponse(String responsePrefix) {
-        if (responsePrefix == null) {
+    public static boolean isVulnerableResponse(String response) {
+        if (response == null) {
             return false;
         }
-        return responsePrefix.contains("400 Illegal character 0x0 in state")
-                && responsePrefix.contains("<<<");
+        return response.contains("400 Illegal character 0x0 in state")
+                && response.contains("<<<");
+    }
+
+    public static boolean isVulnerableResponse(HttpMessage msg) {
+        return isVulnerableResponse(Support.fullResponse(msg));
     }
 
     public static String prefix(HttpMessage msg) {
         String text = Support.fullResponse(msg);
         return text.length() <= 200 ? text : text.substring(0, 200);
+    }
+
+    public static String evidence(HttpMessage msg) {
+        return Support.snippetAround(
+                Support.fullResponse(msg), "400 Illegal character 0x0 in state", 80);
     }
 }

@@ -44,7 +44,9 @@ public final class ProbeCache {
                 + " "
                 + url
                 + "|ctx="
-                + contextKey(url);
+                + contextKey(url)
+                + "|headers="
+                + msg.getRequestHeader().toString();
     }
 
     /** Context ids containing the URL, or empty when no ZAP model/session is available. */

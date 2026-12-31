@@ -24,7 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.crimsonwall.crimsonrules.config.CrimsonRulesConfig;
+import com.crimsonwall.crimsonrules.support.JetLeakSupport;
 import com.crimsonwall.crimsonrules.support.JwtSupport;
+import com.crimsonwall.crimsonrules.support.ProbeCache;
 import com.crimsonwall.crimsonrules.support.RequestBudget;
 import com.crimsonwall.crimsonrules.support.RuleDefinitions;
 import com.crimsonwall.crimsonrules.support.RuleDefinitions.Probe;
@@ -137,6 +139,28 @@ class ReviewFixTest {
                                 "/@fs/",
                                 "text/html",
                                 "<meta http-equiv=\"Content-Type\">")));
+    }
+
+    @Test
+    void probeCacheSeparatesRequestsWithDifferentHeaders() throws Exception {
+        HttpMessage plain = message("GET", "/@vite/client", "text/html", "echo");
+        HttpMessage upgrade = message("GET", "/@vite/client", "text/html", "echo");
+        upgrade.getRequestHeader().setHeader("Upgrade", "websocket");
+        upgrade.getRequestHeader().setHeader("Connection", "Upgrade");
+        assertFalse(ProbeCache.key(plain).equals(ProbeCache.key(upgrade)));
+        ProbeCache.clear();
+    }
+
+    @Test
+    void jetLeakFindsSignatureAfterLongHeaders() throws Exception {
+        HttpMessage msg = message("GET", "/positive/60508", "text/plain", "");
+        for (int i = 0; i < 12; i++) {
+            msg.getResponseHeader().setHeader("X-Crimson-Padding-" + i, "padding-value");
+        }
+        msg.getResponseBody()
+                .setBody("400 Illegal character 0x0 in state CW <<< CW-jetleak");
+        assertTrue(JetLeakSupport.isVulnerableResponse(msg));
+        assertTrue(JetLeakSupport.evidence(msg).contains("<<<"));
     }
 
     @Test
