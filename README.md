@@ -2,7 +2,7 @@
 
 **More active and passive scan rules for ZAP — filling gaps left by ZAP's bundled scanners and inspired by Burp's ActiveScan++.**
 
-![CrimsonRules](https://img.shields.io/badge/version-0.3.9--beta-red)
+![CrimsonRules](https://img.shields.io/badge/version-0.3.10--beta-red)
 ![ZAP](https://img.shields.io/badge/ZAP-2.17.0%2B-blue)
 ![License](https://img.shields.io/badge/license-Apache%202.0-green)
 
@@ -10,7 +10,7 @@
 
 ## Overview
 
-CrimsonRules is a beta ZAP add-on with **81 scan rules** (75 active `60501`–`60575`, 6 passive `60600`–`60605`). It complements ZAP's release/beta/alpha rule packs with host-header and parser issues, expression-evaluation CVE families, exposure checks for cloud/container/API surfaces, web-shell detection, JWT/OIDC weaknesses and other high-signal gaps.
+CrimsonRules is a beta ZAP add-on with **82 scan rules** (76 active `60501`–`60575` and `60578`, 6 passive `60600`–`60605`). It complements ZAP's release/beta/alpha rule packs with host-header and parser issues, expression-evaluation CVE families, exposure checks for cloud/container/API surfaces, web-shell detection, JWT/OIDC weaknesses and other high-signal gaps.
 
 Safe read-only rules run by default. Intrusive probes (parser discrepancy, cache poisoning, upload probes, web-shell canaries and allow-listed third-party bucket checks) are **off by default** and must be enabled in **Options → CrimsonRules** or through the API.
 
@@ -95,6 +95,7 @@ Safe read-only rules run by default. Intrusive probes (parser discrepancy, cache
 | 60573 | Legacy IdentityServer4-style OIDC Server |  |
 | 60574 | Unsigned JWT (alg:none) Accepted |  |
 | 60575 | Null JWT or Invalid JWT Signature Accepted | Read-only GET/HEAD; requires authenticated baseline, token-removed control failure, and null/tampered-signature response matching baseline |
+| 60578 | Microsoft IIS ASP.NET Forms Authentication Bypass (CVE-2026-105519) | Read-only GETs only; control `/web.config` vs crafted path; reports machineKey presence as a boolean only and redacts all configuration values |
 
 ## Included passive scan rules
 
@@ -115,6 +116,7 @@ Passive rules send **no requests**; they inspect proxied request/response traffi
 - **60525 Editor residual files** probes the scanned directory, its parent/root and up to two linked directories with common editor/backup/config names; it is not an exhaustive filesystem brute-forcer.
 - **60568 IDOR** runs numeric ±1, UUID tamper and opaque ID tamper differentials at HIGH strength only (LOW confidence), and when a ZAP context has two or more already-authenticated users it also replays the same GET as each user. It reports HIGH risk/MEDIUM confidence only when two different sessions get the same private content. It never triggers logins or modifies objects.
 - **60572 Keycloak** discovers realms from the scanned path, response links/HTML or `master` (up to five candidates); realms not referenced anywhere in the scanned traffic should be scanned directly.
+- **60578 IIS Forms authentication bypass** checks the host root `/web.config` only; it does not discover virtual application paths. It sends a direct control GET and a crafted path GET with literal backslashes, and raises an alert only when the crafted response returns recognizable `web.config` content that the control did not. No ViewState/RCE payload is sent; a machineKey element is reported as a boolean only. The stored responses keep only element, attribute and setting names. ZAP shows the backslashes of the stored request as `%5C`; the alert text holds the sent request line.
 - **60601 Web Shell Management Traffic** is a heuristic for repeated high-entropy POSTs to script endpoints; review flagged traffic manually before acting.
 - **60602 Web Shell Source Code Exposure** lowers risk/confidence for non-script content types to reduce documentation false positives.
 
@@ -139,7 +141,7 @@ cd crimsonrules
 ./gradlew spotlessApply build
 ```
 
-The add-on is written to `build/zapAddOn/bin/crimsonrules-beta-0.3.9.zap`.
+The add-on is written to `build/zapAddOn/bin/crimsonrules-beta-0.3.10.zap`.
 
 Useful commands:
 
@@ -189,7 +191,7 @@ Third-party bucket fetches additionally require the bucket host to be in the ZAP
 
 Alert threshold: at HIGH, alerts with LOW confidence are not raised. LOW and MEDIUM raise all alerts.
 
-Forced-user mode: ZAP cannot send an anonymous request in this mode. Checks that need "no authentication" are skipped and one warning is logged. These are the authentication bypass, open API and admin surface, bucket listing, Langflow, IDOR cross-user, JWT and GraphQL access checks. They include the H2 console, API documentation, Apache Axis, Vite dev server, GraphQL introspection, Arcadyan router and Keycloak Admin REST checks. All other checks run as the forced user.
+Forced-user mode: ZAP cannot send an anonymous request in this mode. Checks that need "no authentication" are skipped and one warning is logged. These are the authentication bypass, open API and admin surface, bucket listing, Langflow, IDOR cross-user, JWT and GraphQL access checks. They include the IIS Forms authentication bypass (60578), H2 console, API documentation, Apache Axis, Vite dev server, GraphQL introspection, Arcadyan router and Keycloak Admin REST checks. All other checks run as the forced user.
 
 Anonymous requests remove the `Authorization`, `Cookie`, `Proxy-Authorization`, `X-API-Key` and `X-Auth-Token` headers.
 

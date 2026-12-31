@@ -100,6 +100,7 @@ zapAddOn {
             register("com.crimsonwall.crimsonrules.scan.IdentityServer4ScanRule")
             register("com.crimsonwall.crimsonrules.scan.JwtNullSignatureScanRule")
             register("com.crimsonwall.crimsonrules.scan.JwtSignatureAcceptanceScanRule")
+            register("com.crimsonwall.crimsonrules.scan.IisFormsAuthBypassScanRule")
         }
         pscanrules {
             register("com.crimsonwall.crimsonrules.scan.WebShellUiPassiveRule")

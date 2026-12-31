@@ -441,7 +441,7 @@ class CrimsonRulesSupportTest {
 
     @Test
     void catalogHasUniqueStablePluginIds() {
-        assertEquals(81, RuleCatalog.RULES.size());
+        assertEquals(82, RuleCatalog.RULES.size());
         Set<Integer> ids = new HashSet<>();
         for (RuleCatalog.RuleInfo info : RuleCatalog.RULES) {
             assertTrue(

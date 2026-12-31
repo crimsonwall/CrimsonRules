@@ -402,6 +402,11 @@ public final class RuleCatalog {
                             "jwtinvalid",
                             "active"),
                     new RuleInfo(
+                            60578,
+                            "com.crimsonwall.crimsonrules.scan.IisFormsAuthBypassScanRule",
+                            "iisforms",
+                            "active"),
+                    new RuleInfo(
                             60600,
                             "com.crimsonwall.crimsonrules.scan.WebShellUiPassiveRule",
                             "webshellui",

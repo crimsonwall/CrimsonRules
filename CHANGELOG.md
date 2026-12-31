@@ -5,25 +5,13 @@ All notable changes to CrimsonRules will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.3.9] - 2026-12-30
+## [0.3.10] - 2026-12-31
+
+### Added
+- Active scan rule **60578 — Microsoft IIS ASP.NET Forms Authentication Bypass (CVE-2026-105519)**: safe, read-only detection using a direct `/web.config` control GET and the crafted path-equivalence GET with literal backslashes. It raises a HIGH alert only when the crafted response returns recognizable `web.config` content that the control did not. It reports machineKey presence as a boolean only, redacts all configuration values from the alert and scan records, and never sends a ViewState/RCE payload.
 
 ### Fixed
-- Two regular expressions could take minutes. Data probe and JWT patterns now run in linear time.
-- Sites that answer or print every path no longer raise data probe alerts.
-- Probes without authentication and IDOR user replays are no longer sent as the scan user.
-- Cloud metadata, host path confusion, GraphQL, Keycloak CORS, bucket takeover and product
-  fingerprint rules need a real signal. Fingerprints are informational.
-- JWT signature tampering changes a significant character. Alerts redact tokens and request bodies.
-- The request budget starts again for each scan and logs a warning.
-- Behinder detection can fire. Duplicate suppression is shared and bounded.
-- Attack strength levels now match the documentation.
-- Differential rules repeat the control and the attack before an alert.
-- Editor file, web shell canary, deserialization and Godzilla checks have fewer false positives.
-- The Azure rule no longer fails on a host root URL. Help pages load.
-
-## [Unreleased]
-
-### Fixed
+- The options page loads, and the ZAP Options **OK** button works. Both failed with a `ClassCastException`.
 - Forced-user mode also skips the Openfire, WebLogic, Arcadyan, ForgeRock, H2 console, API documentation, Axis, GraphQL introspection, Vite and Keycloak Admin REST checks.
 - GraphQL (60571) needs at least one non-empty value in `data`. CSRF cookies are not session cookies. A session cookie without a credential header gives MEDIUM risk.
 - JetLeak (60508) reads only the status line and the response headers. It also reads the body of a 400 reply. A normal page that quotes the signature raises no alert.
@@ -42,6 +30,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The product fingerprint control uses the site root.
 - Web Shell Active (60564) uses only PHP shell names at LOW strength.
 - A HIGH alert threshold hides alerts with LOW confidence.
+
+## [0.3.9] - 2026-12-30
+
+### Fixed
+- Two regular expressions could take minutes. Data probe and JWT patterns now run in linear time.
+- Sites that answer or print every path no longer raise data probe alerts.
+- Probes without authentication and IDOR user replays are no longer sent as the scan user.
+- Cloud metadata, host path confusion, GraphQL, Keycloak CORS, bucket takeover and product
+  fingerprint rules need a real signal. Fingerprints are informational.
+- JWT signature tampering changes a significant character. Alerts redact tokens and request bodies.
+- The request budget starts again for each scan and logs a warning.
+- Behinder detection can fire. Duplicate suppression is shared and bounded.
+- Attack strength levels now match the documentation.
+- Differential rules repeat the control and the attack before an alert.
+- Editor file, web shell canary, deserialization and Godzilla checks have fewer false positives.
+- The Azure rule no longer fails on a host root URL. Help pages load.
 
 ## [0.1.0] - 2026-12-30
 

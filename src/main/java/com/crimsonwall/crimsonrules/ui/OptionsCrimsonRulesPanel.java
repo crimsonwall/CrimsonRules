@@ -32,6 +32,7 @@ import javax.swing.SpinnerNumberModel;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.parosproxy.paros.Constant;
+import org.parosproxy.paros.model.OptionsParam;
 import org.parosproxy.paros.view.AbstractParamPanel;
 
 /** ZAP Options panel for CrimsonRules opt-in switches and third-party bucket allow-list. */
@@ -108,9 +109,14 @@ public final class OptionsCrimsonRulesPanel extends AbstractParamPanel {
         add(content, BorderLayout.NORTH);
     }
 
+    // ZAP gives the full option set. This returns the part for this add-on.
+    private static CrimsonRulesParam paramSet(Object obj) {
+        return ((OptionsParam) obj).getParamSet(CrimsonRulesParam.class);
+    }
+
     @Override
     public void initParam(Object obj) {
-        CrimsonRulesParam param = (CrimsonRulesParam) obj;
+        CrimsonRulesParam param = paramSet(obj);
         allowIntrusive.setSelected(param.isAllowIntrusive());
         allowCachePoisoning.setSelected(param.isAllowCachePoisoning());
         allowUploadProbes.setSelected(param.isAllowUploadProbes());
@@ -128,7 +134,7 @@ public final class OptionsCrimsonRulesPanel extends AbstractParamPanel {
 
     @Override
     public void saveParam(Object obj) {
-        CrimsonRulesParam param = (CrimsonRulesParam) obj;
+        CrimsonRulesParam param = paramSet(obj);
         param.setAllowIntrusive(allowIntrusive.isSelected());
         param.setAllowCachePoisoning(allowCachePoisoning.isSelected());
         param.setAllowUploadProbes(allowUploadProbes.isSelected());

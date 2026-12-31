@@ -132,6 +132,7 @@ class ThirdReviewTest {
                                 "GoAnywhereCve",
                                 "GraphQLIntrospection",
                                 "H2Console",
+                                "IisFormsAuthBypass",
                                 "InternalServicesExposure",
                                 "IvantiCve",
                                 "JenkinsScriptConsole",
