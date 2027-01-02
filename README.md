@@ -14,6 +14,8 @@ Crimson Rules is a beta ZAP add-on with **84 scan rules** (78 active `60501`–`
 
 Safe read-only rules run by default. Intrusive probes (parser discrepancy, cache poisoning, upload probes, web-shell canaries and allow-listed third-party bucket checks) are **off by default** and must be enabled in **Options → Crimson Rules** or through the API.
 
+Rules 60523 (Cloud Metadata SSRF) and 60504 (Blind Code Injection) also perform out-of-band (OOB) confirmation through ZAP's `oast` add-on framework, when the user has an active scan OAST service selected in **Options → OAST → General**. This works with any provider the `oast` add-on supports, including the sibling Crimson OAST add-on, BOAST or Interactsh. No separate toggle is required: the rules detect the active OOB service automatically and fall back to their normal (non-OOB) checks when none is configured.
+
 ---
 
 ## Included active scan rules

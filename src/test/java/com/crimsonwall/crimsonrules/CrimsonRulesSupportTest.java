@@ -24,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.crimsonwall.crimsonrules.support.BlindCodeInjectionSupport;
+import com.crimsonwall.crimsonrules.support.BlindCodeInjectionSupport.OobPayload;
 import com.crimsonwall.crimsonrules.support.BlindCodeInjectionSupport.Payload;
 import com.crimsonwall.crimsonrules.support.EsiSupport;
 import com.crimsonwall.crimsonrules.support.HostHeaderSupport;
@@ -194,6 +195,50 @@ class CrimsonRulesSupportTest {
         assertTrue(BlindCodeInjectionSupport.looksDelayed(5100, 100, 5));
         assertFalse(BlindCodeInjectionSupport.looksDelayed(2500, 100, 5));
         assertFalse(BlindCodeInjectionSupport.looksDelayed(5100, 4500, 5));
+    }
+
+    @Test
+    void blindCodeOobPayloadsAreLanguageAwareAndRenderHost() throws Exception {
+        List<OobPayload> php = BlindCodeInjectionSupport.oobPayloadsFor("/index.php");
+        assertTrue(php.stream().allMatch(p -> p.language().equals("php")));
+        List<OobPayload> perl = BlindCodeInjectionSupport.oobPayloadsFor("/app.pl");
+        assertTrue(perl.stream().allMatch(p -> p.language().equals("perl")));
+        List<OobPayload> ruby = BlindCodeInjectionSupport.oobPayloadsFor("/app.rb");
+        assertTrue(ruby.stream().allMatch(p -> p.language().equals("ruby")));
+        assertFalse(BlindCodeInjectionSupport.oobPayloadsFor(null).isEmpty());
+        assertFalse(BlindCodeInjectionSupport.oobPayloadsFor("/unknown").isEmpty());
+
+        String host = "CW-test-oast.crimsonwall.com";
+        for (OobPayload payload : BlindCodeInjectionSupport.oobPayloadsFor(null)) {
+            String rendered = payload.render(host);
+            // A search for plain addresses must not find the host or its domain.
+            assertFalse(rendered.contains(host));
+            assertFalse(rendered.contains("crimsonwall.com"));
+            assertFalse(rendered.contains("{H}"));
+            // A shell must still make the complete address.
+            assertEquals("-s http://" + host + "/", runWithEcho(shellText(payload, rendered)));
+        }
+    }
+
+    // Gets the part of a payload that the interpreter gives to the shell.
+    private static String shellText(OobPayload payload, String rendered) {
+        if (payload.language().equals("php")) {
+            int start = rendered.indexOf("system('") + "system('".length();
+            return rendered.substring(start, rendered.indexOf("')", start));
+        }
+        return rendered.substring(rendered.indexOf('|') + 1);
+    }
+
+    // Runs the text in sh. The command echo replaces curl, so there is no network traffic.
+    private static String runWithEcho(String command) throws Exception {
+        assertTrue(command.startsWith("curl "));
+        Process process =
+                new ProcessBuilder("sh", "-c", "echo " + command.substring("curl ".length()))
+                        .redirectErrorStream(true)
+                        .start();
+        String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        assertEquals(0, process.waitFor(), output);
+        return output.strip();
     }
 
     @Test

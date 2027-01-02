@@ -32,6 +32,7 @@ public final class Diagnostics {
     private static final AtomicLong FAILURES = new AtomicLong();
     private static final AtomicLong CACHE_HITS = new AtomicLong();
     private static final AtomicLong BUDGET_SKIPS = new AtomicLong();
+    private static final AtomicLong OAST_PAYLOADS = new AtomicLong();
     private static final int MAX_RECENT_FAILURES = 20;
     private static final Deque<String> RECENT_FAILURES = new ArrayDeque<>();
 
@@ -51,6 +52,11 @@ public final class Diagnostics {
 
     public static void budgetSkipped() {
         BUDGET_SKIPS.incrementAndGet();
+    }
+
+    /** Counts one out-of-band (OOB) callback payload obtained from the "oast" add-on. */
+    public static void oastPayloadRequested() {
+        OAST_PAYLOADS.incrementAndGet();
     }
 
     public static synchronized void recordFailure(String detail) {
@@ -74,6 +80,7 @@ public final class Diagnostics {
         out.put("probeFailures", FAILURES.get());
         out.put("cacheHits", CACHE_HITS.get());
         out.put("budgetSkipped", BUDGET_SKIPS.get());
+        out.put("oastPayloadsRequested", OAST_PAYLOADS.get());
         return out;
     }
 
@@ -82,6 +89,7 @@ public final class Diagnostics {
         FAILURES.set(0);
         CACHE_HITS.set(0);
         BUDGET_SKIPS.set(0);
+        OAST_PAYLOADS.set(0);
         RECENT_FAILURES.clear();
     }
 }

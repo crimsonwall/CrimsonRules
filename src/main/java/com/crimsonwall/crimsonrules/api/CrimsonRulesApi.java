@@ -21,6 +21,7 @@ import com.crimsonwall.crimsonrules.ExtensionCrimsonRules;
 import com.crimsonwall.crimsonrules.config.CrimsonRulesConfig;
 import com.crimsonwall.crimsonrules.config.CrimsonRulesParam;
 import com.crimsonwall.crimsonrules.support.Diagnostics;
+import com.crimsonwall.crimsonrules.support.OastSupport;
 import com.crimsonwall.crimsonrules.support.RuleCatalog;
 import com.crimsonwall.crimsonrules.support.RuleDefinitions;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
@@ -139,6 +140,10 @@ public final class CrimsonRulesApi extends ApiImplementor {
                     "maxRequestsPerHost",
                     String.valueOf(CrimsonRulesConfig.MAX_REQUESTS_PER_HOST.get()));
             diag.put("recentFailures", String.join(" | ", Diagnostics.recentFailures()));
+            diag.put("oastAvailable", String.valueOf(OastSupport.available()));
+            diag.put(
+                    "oastService",
+                    OastSupport.available() ? OastSupport.activeServiceName() : "none");
             return new ApiResponseSet<>(name, diag);
         }
         throw new ApiException(ApiException.Type.BAD_VIEW, name);

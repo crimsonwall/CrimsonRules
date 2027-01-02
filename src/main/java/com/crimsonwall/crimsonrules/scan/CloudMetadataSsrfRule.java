@@ -17,6 +17,7 @@
  */
 package com.crimsonwall.crimsonrules.scan;
 
+import com.crimsonwall.crimsonrules.support.OastSupport;
 import com.crimsonwall.crimsonrules.support.Thresholds;
 import com.crimsonwall.crimsonrules.support.RuleSupport;
 import com.crimsonwall.crimsonrules.support.Support;
@@ -111,8 +112,48 @@ public class CloudMetadataSsrfRule extends AbstractKeyedParamRule {
             if ((st == 403 && body.contains("Missing Metadata-Flavor") && controlStatus != 403)
                     || (st == 200 && newMarkers(GCP, body, known) > 0)) {
                 raise("60523/gcp", "GCP metadata server reachable", param, gcp, Alert.RISK_MEDIUM, Alert.CONFIDENCE_MEDIUM);
+                return;
             }
         }
+        if (isStop() || Support.level(getAttackStrength()) < 1 || !OastSupport.available()) {
+            return;
+        }
+        raiseOob(param);
+    }
+
+    /**
+     * Registers an out-of-band (OOB) alert and sends one probe with the callback host.
+     *
+     * <p>ZAP raises the alert later, on its own, if the target fetches the callback host. This
+     * method never raises the alert itself.
+     */
+    private void raiseOob(String param) {
+        // The request about to be sent for this parameter. The host is not known yet: the OOB
+        // payload comes back only after the alert is registered below.
+        HttpMessage probe = getNewMsg();
+        String host =
+                OastSupport.newCallbackHost(
+                        newAlert()
+                                .setAlertRef("60523/oob")
+                                .setName(RuleSupport.msg(messageKey() + "alert.name"))
+                                .setRisk(Alert.RISK_HIGH)
+                                .setConfidence(Alert.CONFIDENCE_HIGH)
+                                .setDescription(getDescription())
+                                .setSolution(getSolution())
+                                .setReference(getReference())
+                                .setCweId(getCweId())
+                                .setWascId(getWascId())
+                                .setTags(getAlertTags())
+                                .setParam(param)
+                                .setAttack("http://<oob-callback-host>/")
+                                .setEvidence(RuleSupport.msg(messageKey() + "oob.evidence"))
+                                .setOtherInfo(RuleSupport.msg(messageKey() + "oob.otherinfo"))
+                                .setMessage(probe));
+        if (host == null) {
+            // No OOB service available, or registration failed. Send nothing further.
+            return;
+        }
+        sendParam(param, "http://" + host + "/");
     }
 
     // Removes the echoed payload, so that a reflected parameter cannot match a marker.

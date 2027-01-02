@@ -5,6 +5,17 @@ All notable changes to CrimsonRules will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- MCP tools for AI clients. They load only when the ZAP MCP add-on is installed. Results are redacted.
+- Cloud Metadata SSRF (60523) and Blind Code Injection (60504) now also attempt out-of-band (OOB) confirmation through ZAP's `oast` add-on, when the user has an active scan OAST service configured (for example, the sibling Crimson OAST add-on, BOAST or Interactsh). There is no new option to turn this on: it activates automatically whenever an OOB service is available, at attack strength MEDIUM and above.
+
+### Fixed
+
+- Blind Code Injection (60504) splits the OOB callback host with shell quotes. An application that only fetches addresses in text no longer confirms code injection.
+
 ## [0.3.10] - 2026-12-31
 
 ### Added

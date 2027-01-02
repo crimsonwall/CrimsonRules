@@ -18,8 +18,10 @@
 package com.crimsonwall.crimsonrules.scan;
 
 import com.crimsonwall.crimsonrules.support.Thresholds;
+import com.crimsonwall.crimsonrules.support.OastSupport;
 import com.crimsonwall.crimsonrules.support.Support;
 import com.crimsonwall.crimsonrules.support.BlindCodeInjectionSupport;
+import com.crimsonwall.crimsonrules.support.BlindCodeInjectionSupport.OobPayload;
 import com.crimsonwall.crimsonrules.support.BlindCodeInjectionSupport.Payload;
 import java.io.IOException;
 import java.util.List;
@@ -151,6 +153,43 @@ public class BlindCodeInjectionScanRule extends AbstractAppParamPlugin {
                 return;
             }
         }
+        if (OastSupport.available() && Support.level(getAttackStrength()) >= 1) {
+            for (OobPayload payload : BlindCodeInjectionSupport.oobPayloadsFor(path)) {
+                if (isStop()) {
+                    return;
+                }
+                testOobPayload(param, payload);
+            }
+        }
+    }
+
+    /**
+     * Registers an out-of-band (OOB) alert for one payload and sends it with the callback host.
+     *
+     * <p>If no OOB service is available, this skips the payload. It never raises the alert
+     * itself: ZAP raises it later, on its own, if the target fetches the callback host.
+     */
+    private void testOobPayload(String param, OobPayload payload) {
+        HttpMessage probe = getNewMsg();
+        String host =
+                OastSupport.newCallbackHost(
+                        newAlert()
+                                .setAlertRef(PLUGIN_ID + "/oob/" + payload.language())
+                                .setName(
+                                        Constant.messages.getString(
+                                                PREFIX + "alert.name", payload.language()))
+                                .setConfidence(Alert.CONFIDENCE_HIGH)
+                                .setParam(param)
+                                .setAttack(payload.template())
+                                .setEvidence(Constant.messages.getString(PREFIX + "oob.evidence"))
+                                .setOtherInfo(
+                                        Constant.messages.getString(PREFIX + "oob.otherinfo"))
+                                .setMessage(probe));
+        if (host == null) {
+            // No OOB service available, or registration failed. Try the next payload.
+            return;
+        }
+        sendAndMeasure(param, payload.render(host));
     }
 
     private static List<Payload> limitPerLanguage(List<Payload> payloads, int maxPerLanguage) {
